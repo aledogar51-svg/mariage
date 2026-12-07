@@ -388,7 +388,7 @@ return gTabs('invites')+`<div class="sec"><input id="gsearch" type="search" plac
 function guestRecap(){const box=(m,l)=>{const c=counts(m);return `<div class="sec"><h2>${l}</h2><div class="k3"><div class="st hl"><span>Confirmés</span><b>${c.t}</b><span>${c.a} adulte${c.a>1?'s':''} · ${c.k} enfant${c.k>1?'s':''}</span></div><div class="st"><span>En attente</span><b>${c.pend}</b></div><div class="st"><span>Absents</span><b>${c.no}</b></div></div></div>`};
 const diets=allPeople().filter(o=>o.p.diet&&(o.g.rsvp||{}).repas!=='non');const r=counts('repas');
 return gTabs('invites-recap')+MOMENTS.map(([m,l])=>box(m,l)).join('')+
-`<div class="sec"><div class="list" style="padding:14px;background:var(--blush);border:0"><b>À donner au traiteur : ${r.t} repas</b><div class="sub" style="color:var(--mute);font-size:14px">${r.a} adultes et ${r.k} enfants confirmés${r.pend?`, et encore ${r.pend} personne${r.pend>1?'s':''} sans réponse`:''}.</div></div></div>
+`<div class="sec"><div class="list" style="padding:14px;background:var(--blush);border:0"><b>À donner au traiteur : ${r.t} repas</b><div class="sub" style="color:var(--mute);font-size:14px">${r.a} adulte${r.a>1?'s':''} et ${r.k} enfant${r.k>1?'s':''} confirmés${r.pend?`, et encore ${r.pend} personne${r.pend>1?'s':''} sans réponse`:''}.</div></div></div>
 <div class="sec"><h2>Régimes et allergies</h2><div class="list">${diets.length?diets.map(o=>`<button class="row" data-gedit="${esc(o.g.id)}"><span class="tx"><div>${esc(o.p.first)} <span class="sub">(${esc(o.g.name)})</span></div><div class="sub">${esc(o.p.diet)}</div></span></button>`).join(''):'<div class="empty">Aucun régime particulier noté.</div>'}</div></div>`}
 
 function tableSize(t){return Math.min(108,Math.max(64,44+(+t.seats||8)*4))}
