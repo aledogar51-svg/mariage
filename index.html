@@ -152,7 +152,25 @@ async function upload(data){const r=await (await api(`${U}/${fileId}?uploadType=
 async function createFile(data){const b='mar'+uid();const body=`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name:FILE_NAME,mimeType:'application/json'})}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(data)}\r\n--${b}--`;
 return (await api(`${U}?uploadType=multipart&fields=id,version`,{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body})).json()}
 async function whoami(){try{const r=await (await api('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)')).json();me=r.user.emailAddress;LS.set('me',me)}catch(e){}}
-async function shareWith(email){await api(`${D}/${fileId}/permissions?sendNotificationEmail=true`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:'writer',type:'user',emailAddress:email})})}
+async function shareWith(email){commit(s=>{s.members=s.members||[];if(me&&!s.members.includes(me))s.members.push(me);if(!s.members.includes(email))s.members.push(email)});if(S.docsFolder)await shareFile(S.docsFolder,[email],false);await api(`${D}/${fileId}/permissions?sendNotificationEmail=true`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:'writer',type:'user',emailAddress:email})})}
+/* ---------- Documents ---------- */
+const FOLDER_NAME='Mariage - documents';
+async function shareFile(id,emails,notify){for(const m of emails){try{await api(`${D}/${id}/permissions?sendNotificationEmail=${notify?'true':'false'}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:'writer',type:'user',emailAddress:m})})}catch(e){if(e instanceof NeedAuth)throw e}}}
+const others=()=>(S.members||[]).filter(m=>m&&m!==me);
+async function ensureFolder(){if(S.docsFolder)return S.docsFolder;
+const r=await (await api(`${D}?fields=id`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:FOLDER_NAME,mimeType:'application/vnd.google-apps.folder'})})).json();
+await shareFile(r.id,others(),false);const fid=r.id;commit(s=>{if(!s.docsFolder)s.docsFolder=fid});return S.docsFolder}
+async function uploadMultipart(file,name,parents){const b='mar'+uid();const metaJ=JSON.stringify({name,...(parents?{parents}:{})});
+const body=new Blob([`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${metaJ}\r\n--${b}\r\nContent-Type: ${file.type||'application/octet-stream'}\r\n\r\n`,file,`\r\n--${b}--`]);
+return (await api(`${U}?uploadType=multipart&fields=id,name,mimeType,size`,{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body})).json()}
+async function uploadResumable(file,name,parents){const r=await api(`${U}?uploadType=resumable&fields=id,name,mimeType,size`,{method:'POST',headers:{'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':file.type||'application/octet-stream'},body:JSON.stringify({name,...(parents?{parents}:{})})});
+const loc=r.headers.get('Location');if(!loc)throw new Error('envoi des gros fichiers refusé');const r2=await fetch(loc,{method:'PUT',headers:{'Content-Type':file.type||'application/octet-stream'},body:file});if(!r2.ok)throw new Error('Drive '+r2.status);return r2.json()}
+async function uploadDoc(pid,file){const p=prov(pid);if(!p)return;const name=`${pname(p)} - ${file.name}`;
+const up=(parents)=>file.size>4.5e6?uploadResumable(file,name,parents):uploadMultipart(file,name,parents);
+let r;try{const folder=await ensureFolder();r=await up([folder])}catch(e){if(e instanceof NeedAuth)throw e;r=await up(null)}
+await shareFile(r.id,others(),false);
+const d={id:r.id,name:file.name,mime:r.mimeType||file.type,size:file.size,date:new Date().toISOString().slice(0,10),by:me||''};
+commit(s=>{const q=s.providers.find(x=>x.id===pid);if(!q)return;q.docs=q.docs||[];if(!q.docs.some(x=>x.id===d.id))q.docs.push(d)})}
 function pickFile(){return new Promise(async(res,rej)=>{await waitFor(()=>window.gapi);gapi.load('picker',()=>{const P=google.picker;
 const mine=new P.DocsView(P.ViewId.DOCS).setQuery(FILE_NAME).setMode(P.DocsViewMode.LIST);const shared=new P.DocsView(P.ViewId.DOCS).setOwnedByMe(false).setQuery(FILE_NAME).setMode(P.DocsViewMode.LIST);
 new P.PickerBuilder().setAppId(CONFIG.APP_ID).setDeveloperKey(CONFIG.API_KEY).setOAuthToken(token.v).setLocale('fr').setTitle('Choisis '+FILE_NAME).addView(shared).addView(mine)
@@ -223,6 +241,7 @@ ${acts.length?`<div class="acts">${acts.join('')}</div>`:''}
 ${tot&&scheduled(p)<tot?`<p class="note">${eur(tot-scheduled(p))} pas encore planifiés en paiements.</p>`:''}
 <div class="sec"><h2>Paiements <a href="#" data-act="newpay">+ Ajouter</a></h2><div class="list">${pays.length?pays.map(x=>{const late=!x.paid&&x.due&&days(x.due)<0;return `<div class="row ${x.paid?'done':''}"><button class="chk ${x.paid?'on':''}" data-pay="${esc(x.id)}" aria-label="Marquer payé">${x.paid?'<i class="ti ti-check"></i>':''}</button><button class="tx" data-editpay="${esc(x.id)}" style="background:none;border:0;text-align:left;padding:0"><div>${esc(x.label||'Paiement')}</div><div class="sub ${late?'late':''}">${x.paid?'Payé':''}${x.paid&&x.due?' · ':''}${x.due?fdate(x.due):x.paid?'':'Sans date'}${late?' · en retard':''}</div></button><span class="amt">${eur(x.amount)}</span></div>`}).join(''):'<div class="empty">Ajoute l\'acompte, les versements et le solde.</div>'}</div></div>
 <div class="sec"><h2>Rendez-vous <a href="#" data-act="newrdv">+ Ajouter</a></h2><div class="list">${rv.length?rv.map(r=>{const past=pd(r.date)<today();return `<button class="row" data-editrdv="${esc(r.id)}"><span class="ico"><i class="ti ti-calendar-event" aria-hidden="true"></i></span><span class="tx"><div>${esc(r.label||'Rendez-vous')}</div><div class="sub" style="${past?'':'color:var(--rose)'}">${fdate(r.date)}${r.time?' à '+esc(r.time):''}${past?' · passé':''}</div></span></button>`}).join(''):'<div class="empty">Aucun rendez-vous noté.</div>'}</div></div>
+<div class="sec"><h2>Documents <a href="#" data-act="adddoc">+ Ajouter</a></h2><div class="list">${(p.docs||[]).length?p.docs.map(d=>`<div class="row"><span class="ico"><i class="ti ti-${/pdf/.test(d.mime||'')?'file-type-pdf':/image/.test(d.mime||'')?'photo':'file'}" aria-hidden="true"></i></span><a class="tx" href="https://drive.google.com/file/d/${encodeURIComponent(d.id)}/view" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"><div style="overflow-wrap:anywhere">${esc(d.name)}</div><div class="sub">${d.date?fdate(d.date):''}${d.size?' · '+(d.size>1e6?(d.size/1e6).toFixed(1)+' Mo':Math.max(1,Math.round(d.size/1e3))+' Ko'):''}</div></a><button class="chk" style="border:0;color:var(--mute)" data-deldoc="${esc(d.id)}" aria-label="Retirer"><i class="ti ti-x"></i></button></div>`).join(''):'<div class="empty">Ajoute le devis, le contrat ou les factures (PDF ou photo).</div>'}</div><input type="file" id="docInput" accept="application/pdf,image/*" multiple hidden></div>
 <div class="sec"><h2>Coordonnées <a href="#" data-act="editprov">Modifier</a></h2><div class="list">${info.length?`<dl class="kv">${info.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`:'<div class="empty">Ajoute l\'adresse, le téléphone et le nom du contact.</div>'}</div></div>
 <div class="sec"><h2>Notes</h2><div class="list">${p.notes?`<div class="notes">${esc(p.notes)}</div>`:'<div class="empty">Rien de noté (menu choisi, options, horaires…).</div>'}</div></div>
 <div class="sec bar2"><button class="btn ghost" data-act="editprov" style="flex:1"><i class="ti ti-edit"></i> Modifier la fiche</button><button class="btn danger" data-act="delprov"><i class="ti ti-trash"></i> Supprimer</button></div>`}
@@ -285,22 +304,26 @@ const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;scrollTo(
 const gate=e.target.closest('[data-gate]');if(gate){gateAction(gate.dataset.gate);return}
 const v=view(),pid=v.startsWith('p-')?v.slice(2):null;
 const a=e.target.closest('[data-act]');if(a){e.preventDefault();const k=a.dataset.act;
-if(k==='settings')settings();else if(k==='newprov')provForm();else if(k==='editprov'&&pid)provForm(pid);else if(k==='newpay'&&pid)payForm(pid);else if(k==='newrdv'&&pid)rdvForm(pid);
+if(k==='settings')settings();else if(k==='newprov')provForm();else if(k==='editprov'&&pid)provForm(pid);else if(k==='newpay'&&pid)payForm(pid);else if(k==='newrdv'&&pid)rdvForm(pid);else if(k==='adddoc'&&pid){if(DEMO){toast('Les documents demandent la connexion Google');return}const inp=document.getElementById('docInput');inp.value='';inp.click()}
 else if(k==='delprov'&&pid)confirmSheet('Supprimer '+pname(prov(pid))+' ?',()=>{location.hash='prestataires';commit(s=>{s.providers=s.providers.filter(q=>q.id!==pid)})});return}
 const t=e.target.closest('[data-task]');if(t){const id=t.dataset.task,o=S.tasks.find(x=>x.id===id);if(o){const val=!o.done;commit(s=>{const q=s.tasks.find(x=>x.id===id);if(q)q.done=val})}return}
 const dt=e.target.closest('[data-deltask]');if(dt){const id=dt.dataset.deltask;commit(s=>{s.tasks=s.tasks.filter(x=>x.id!==id)});return}
 const py=e.target.closest('[data-pay]');if(py&&pid){const id=py.dataset.pay,x=prov(pid).payments.find(y=>y.id===id);if(x){const val=!x.paid;commit(s=>{const p=s.providers.find(q=>q.id===pid);const q=p&&p.payments.find(y=>y.id===id);if(q)q.paid=val})}return}
 const ep=e.target.closest('[data-editpay]');if(ep&&pid){payForm(pid,ep.dataset.editpay);return}
+const dd=e.target.closest('[data-deldoc]');if(dd&&pid){const id=dd.dataset.deldoc,d=(prov(pid).docs||[]).find(x=>x.id===id);confirmSheet('Retirer « '+(d?d.name:'ce document')+' » ?',()=>{commit(s=>{const q=s.providers.find(x=>x.id===pid);if(q)q.docs=(q.docs||[]).filter(x=>x.id!==id)});if(!DEMO)api(`${D}/${id}`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})}).catch(()=>{})});return}
 const er=e.target.closest('[data-editrdv]');if(er&&pid){rdvForm(pid,er.dataset.editrdv);return}
 });
 app.addEventListener('submit',e=>{if(e.target.id!=='addtask')return;e.preventDefault();const d=Object.fromEntries(new FormData(e.target));const label=d.label.trim();if(!label)return;const id=uid();commit(s=>{if(!s.tasks.some(x=>x.id===id))s.tasks.push({id,label,due:d.due,done:false})});const i=app.querySelector('#addtask input');if(i)i.focus()});
+app.addEventListener('change',async e=>{if(e.target.id!=='docInput')return;const v=view(),pid=v.startsWith('p-')?v.slice(2):null;if(!pid)return;const files=[...e.target.files];
+for(const f of files){if(f.size>50e6){toast(f.name+' : trop gros (50 Mo max)');continue}toast('Envoi de '+f.name+'…');
+try{await uploadDoc(pid,f);toast(f.name+' ajouté')}catch(x){if(x instanceof NeedAuth){toast('Reconnecte-toi puis réessaie');authWait=true;setSync('<button class="btn ghost" style="min-height:32px;padding:4px 10px" id="reauth">Se reconnecter</button>',1)}else toast('Envoi impossible : '+x.message)}}});
 addEventListener('hashchange',render);
 
 /* ---------- Démarrage ---------- */
 function gateView(title,text,buttons){tabs.classList.add('hide');app.innerHTML=`<section class="gate"><h1>${title}</h1><p>${text}</p>${buttons}</section>`}
 async function gateAction(k){try{
 if(k==='login'){await getToken('consent');await whoami();return start()}
-if(k==='create'){const r=await createFile(SEED());fileId=r.id;ver=r.version;LS.set('fileId',fileId);LS.set('ver',ver);S=SEED();LS.set('cache',S);toast('Fichier créé dans ton Google Drive');return render()}
+if(k==='create'){const seed=SEED();seed.members=me?[me]:[];const r=await createFile(seed);fileId=r.id;ver=r.version;LS.set('fileId',fileId);LS.set('ver',ver);S=seed;LS.set('cache',S);toast('Fichier créé dans ton Google Drive');return render()}
 if(k==='pick'){if(!CONFIG.API_KEY||!CONFIG.APP_ID){toast('API_KEY et APP_ID manquent dans la configuration');return}fileId=await pickFile();LS.set('fileId',fileId);return start()}
 }catch(e){if(e&&e.message==='cancel')return;if(e instanceof NeedAuth)return start();toast('Erreur : '+(e.message||e.type||e.error||e))}}
 async function start(){
