@@ -93,6 +93,7 @@ nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding
 .srch{width:100%;font-size:16px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:46px}
 .rsb{display:flex;gap:4px;flex:none}
 .rs{border:0;border-radius:8px;font-size:11px;font-weight:600;padding:0 7px;min-height:32px;min-width:38px}
+.rs-na{background:none;color:var(--line);text-decoration:line-through;display:inline-flex;align-items:center;justify-content:center}
 .rs-q{background:light-dark(#efe9eb,#33282c);color:var(--mute)}.rs-oui{background:light-dark(#e2f2e8,#16301f);color:var(--ok)}.rs-non{background:light-dark(#fbe3e1,#3a1714);color:var(--bad);text-decoration:line-through}
 .k3{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px}.k3 .st b{font-size:24px}
 .room{position:relative;aspect-ratio:3/4;max-height:72vh;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:22px 22px}
@@ -232,7 +233,7 @@ return `<section class="hero"><div class="top"><span>${esc(fdate(S.date))}</span
 <div class="ring"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="48" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="10"/><circle cx="55" cy="55" r="48" fill="none" stroke="#f0a9c0" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C*T.pct/100} ${C}"/></svg><b><span>${T.pct} %<small>payé</small></span></b></div></div></section>
 ${DEMO?'<p class="note" style="padding-top:12px">Mode démo : les données restent sur cet appareil.</p>':''}
 <div class="stats"><div class="st hl"><span>Reste à payer</span><b>${eur(T.rest)}</b></div><div class="st"><span>Déjà payé</span><b>${eur(T.pay)}</b></div><div class="st"><span>Total engagé</span><b>${eur(T.eng)}</b></div><button class="st" data-act="settings" style="text-align:left"><span>Budget prévu</span><b>${S.budget?eur(S.budget):'À définir'}</b>${S.budget?`<span class="${T.eng>S.budget?'late':''}">${T.eng>S.budget?'Dépassé de '+eur(T.eng-S.budget):'Marge '+eur(S.budget-T.eng)}</span>`:''}</button></div>
-${(()=>{norm(S);if(!S.guests.length)return `<div class="sec"><h2>Invités <a href="#invites">Ajouter</a></h2><div class="list"><button class="row" data-go="invites"><span class="ico"><i class="ti ti-users" aria-hidden="true"></i></span><span class="tx"><div>Commencer la liste des invités</div><div class="sub">Réponses, plan de table et boissons</div></span></button></div></div>`;const r=counts('repas'),v=counts('vh'),q=S.guests.filter(g=>MOMENTS.some(([m])=>!(g.rsvp||{})[m])).length;return `<div class="sec"><h2>Invités <a href="#invites-recap">Récap</a></h2><div class="k3"><button class="st hl" data-go="invites-recap" style="text-align:left"><span>Au repas</span><b>${r.t}</b></button><button class="st" data-go="invites-recap" style="text-align:left"><span>Vin d'honneur</span><b>${v.t}</b></button><button class="st" data-go="invites" style="text-align:left"><span>Sans réponse</span><b>${q}</b></button></div></div>`})()}
+${(()=>{norm(S);if(!S.guests.length)return `<div class="sec"><h2>Invités <a href="#invites">Ajouter</a></h2><div class="list"><button class="row" data-go="invites"><span class="ico"><i class="ti ti-users" aria-hidden="true"></i></span><span class="tx"><div>Commencer la liste des invités</div><div class="sub">Réponses, plan de table et boissons</div></span></button></div></div>`;const r=counts('repas'),v=counts('vh'),q=S.guests.filter(pendingG).length;return `<div class="sec"><h2>Invités <a href="#invites-recap">Récap</a></h2><div class="k3"><button class="st hl" data-go="invites-recap" style="text-align:left"><span>Au repas</span><b>${r.t}</b></button><button class="st" data-go="invites-recap" style="text-align:left"><span>Vin d'honneur</span><b>${v.t}</b></button><button class="st" data-go="invites" style="text-align:left"><span>Sans réponse</span><b>${q}</b></button></div></div>`})()}
 <div class="sec"><h2>Prochaines échéances <a href="#paiements">Tout voir</a></h2><div class="list">${d.length?d.map(dueRow).join(''):'<div class="empty">Aucun paiement prévu. Ajoute-les depuis la fiche d\'un prestataire.</div>'}</div></div>
 <div class="sec"><h2>Rendez-vous</h2><div class="list">${r.length?r.map(({p,r})=>`<button class="row" data-go="p-${esc(p.id)}"><span class="ico"><i class="ti ti-calendar-event" aria-hidden="true"></i></span><span class="tx"><div>${esc(r.label||'Rendez-vous')} · ${esc(pname(p))}</div><div class="sub">${fdate(r.date)}${r.time?' à '+esc(r.time):''}</div></span></button>`).join(''):'<div class="empty">Aucun rendez-vous à venir.</div>'}</div></div>
 <div class="sec"><h2>À faire <a href="#taches">Tout voir</a></h2><div class="list">${tk.length?tk.map(taskRow).join(''):'<div class="empty">Rien à faire pour l\'instant.</div>'}</div></div>
@@ -360,9 +361,11 @@ const DRINK_DEFAULT=()=>[
 {id:'d10',m:'lendemain',drink:'Vin rouge',unit:'bt 75 cl',q:1,n:5,who:'adultes',pack:6},
 {id:'d11',m:'lendemain',drink:'Softs et jus',unit:'bt 1,5 L',q:1,n:4,who:'tous',pack:6},
 {id:'d12',m:'lendemain',drink:'Eau',unit:'bt 1,5 L',q:1,n:3,who:'tous',pack:6}];
+const appl=(g,m)=>m==='vh'||g.inv!=='vh';
+const pendingG=g=>MOMENTS.some(([m])=>appl(g,m)&&!(g.rsvp||{})[m]);
 function norm(s){if(!s)return s;s.guests=s.guests||[];s.tables=s.tables||[];if(!s.drinks)s.drinks=DRINK_DEFAULT();if(s.marge==null)s.marge=10;return s}
 const fr=n=>String(Math.round(n*100)/100).replace('.',',');
-function counts(m){let a=0,k=0,pend=0,no=0;S.guests.forEach(g=>{const st=(g.rsvp||{})[m]||'';g.people.forEach(p=>{if(st==='oui'){p.kid?k++:a++}else if(st==='non')no++;else pend++})});return{a,k,t:a+k,pend,no}}
+function counts(m){let a=0,k=0,pend=0,no=0;S.guests.forEach(g=>{if(!appl(g,m))return;const st=(g.rsvp||{})[m]||'';g.people.forEach(p=>{if(st==='oui'){p.kid?k++:a++}else if(st==='non')no++;else pend++})});return{a,k,t:a+k,pend,no}}
 function drinkCalc(){const C={};MOMENTS.forEach(([m])=>C[m]=counts(m));const mg=1+(+S.marge||0)/100;
 const rows=S.drinks.map(r=>{const c=C[r.m]||{a:0,k:0,t:0};const ppl=r.who==='adultes'?c.a:r.who==='enfants'?c.k:c.t;return{...r,ppl,u:ppl?Math.ceil(ppl*(+r.q||0)/(+r.n||1)*mg):0}});
 const tot={};rows.forEach(r=>{const key=r.drink+'|'+r.unit;tot[key]=tot[key]||{drink:r.drink,unit:r.unit,pack:+r.pack||0,u:0};tot[key].u+=r.u});
@@ -372,17 +375,17 @@ const seated=tid=>allPeople().filter(o=>o.p.table===tid);
 const unplaced=()=>{const ids=new Set(S.tables.map(t=>t.id));return allPeople().filter(o=>(o.g.rsvp||{}).repas==='oui'&&!ids.has(o.p.table))};
 let gFilter='',gSearch='',moveMode=false;
 
-function gTabs(cur){return `<div class="pagehead"><h1>Invités</h1>${cur==='invites'?'<button class="btn" data-gnew><i class="ti ti-plus"></i> Ajouter</button>':''}</div>
+function gTabs(cur){return `<div class="pagehead"><h1>Invités</h1>${cur==='invites'?'<div class="bar2"><button class="btn ghost" data-gimp><i class="ti ti-file-import"></i> Importer</button><button class="btn" data-gnew><i class="ti ti-plus"></i> Ajouter</button></div>':''}</div>
 <div class="gtabs scroll">${[['invites','Liste'],['invites-recap','Récap'],['invites-plan','Plan de table'],['invites-boissons','Boissons']].map(([h,l])=>`<a href="#${h}" class="${cur===h?'on':''}">${l}</a>`).join('')}</div>`}
-function rsvpBadge(g,m,short){const st=(g.rsvp||{})[m]||'';return `<button class="rs rs-${st||'q'}" data-rsvp="${esc(g.id)}|${m}" aria-label="${esc(short)} : ${st||'pas de réponse'}">${short}</button>`}
+function rsvpBadge(g,m,short){if(!appl(g,m))return `<span class="rs rs-na" title="Pas invité">${short}</span>`;const st=(g.rsvp||{})[m]||'';return `<button class="rs rs-${st||'q'}" data-rsvp="${esc(g.id)}|${m}" aria-label="${esc(short)} : ${st||'pas de réponse'}">${short}</button>`}
 function gRow(g){const a=g.people.filter(p=>!p.kid).length,k=g.people.length-a,d=g.people.filter(p=>p.diet).length;
-return `<div class="row"><button class="tx" data-gedit="${esc(g.id)}" style="background:none;border:0;text-align:left;padding:0"><div>${esc(g.name)}</div><div class="sub">${a} adulte${a>1?'s':''}${k?' · '+k+' enfant'+(k>1?'s':''):''}${d?' · '+d+' régime'+(d>1?'s':''):''}${g.group?' · '+esc(g.group):''}</div></button><span class="rsb">${MOMENTS.map(([m,,s])=>rsvpBadge(g,m,s)).join('')}</span></div>`}
-function gFiltered(){const q=gSearch.toLowerCase();return S.guests.filter(g=>(!gFilter||(gFilter==='?'?MOMENTS.some(([m])=>!(g.rsvp||{})[m]):g.group===gFilter))&&(!q||g.name.toLowerCase().includes(q)||g.people.some(p=>(p.first||'').toLowerCase().includes(q)))).sort((a,b)=>a.name.localeCompare(b.name,'fr'))}
+return `<div class="row"><button class="tx" data-gedit="${esc(g.id)}" style="background:none;border:0;text-align:left;padding:0"><div>${esc(g.name)}</div><div class="sub">${a} adulte${a>1?'s':''}${k?' · '+k+' enfant'+(k>1?'s':''):''}${d?' · '+d+' régime'+(d>1?'s':''):''}${g.inv==='vh'?' · vin d\'honneur seul.':''}${g.group?' · '+esc(g.group):''}</div></button><span class="rsb">${MOMENTS.map(([m,,s])=>rsvpBadge(g,m,s)).join('')}</span></div>`}
+function gFiltered(){const q=gSearch.toLowerCase();return S.guests.filter(g=>(!gFilter||(gFilter==='?'?pendingG(g):gFilter==='vh'?g.inv==='vh':g.group===gFilter))&&(!q||g.name.toLowerCase().includes(q)||g.people.some(p=>(p.first||'').toLowerCase().includes(q)))).sort((a,b)=>a.name.localeCompare(b.name,'fr'))}
 function gListHTML(){const L=gFiltered();return L.length?L.map(gRow).join(''):`<div class="empty">${S.guests.length?'Aucun invité ne correspond.':'Ajoute votre premier foyer d\'invités avec le bouton Ajouter.'}</div>`}
-function guestsList(){const nP=allPeople().length,nQ=S.guests.filter(g=>MOMENTS.some(([m])=>!(g.rsvp||{})[m])).length;
+function guestsList(){const nP=allPeople().length,nQ=S.guests.filter(pendingG).length,nV=S.guests.filter(g=>g.inv==='vh').length;
 const chip=(v,l)=>`<button class="chip ${gFilter===v?'on':''}" data-gf="${esc(v)}">${esc(l)}</button>`;
 return gTabs('invites')+`<div class="sec"><input id="gsearch" type="search" placeholder="Rechercher un nom" value="${esc(gSearch)}" aria-label="Rechercher" class="srch">
-<div class="chips" style="margin:10px 0">${chip('','Tous · '+S.guests.length+' foyers, '+nP+' pers.')}${chip('?','Sans réponse · '+nQ)}${GROUPS.filter(x=>S.guests.some(g=>g.group===x)).map(x=>chip(x,x)).join('')}</div>
+<div class="chips" style="margin:10px 0">${chip('','Tous · '+S.guests.length+' foyers, '+nP+' pers.')}${chip('?','Sans réponse · '+nQ)}${nV?chip('vh','Vin d\'honneur seul · '+nV):''}${GROUPS.filter(x=>S.guests.some(g=>g.group===x)).map(x=>chip(x,x)).join('')}</div>
 <div class="list" id="glist">${gListHTML()}</div><p class="note" style="padding:8px 0 0">Touche VH, Repas ou J+1 pour changer la réponse : gris = pas de réponse, vert = vient, rouge = ne vient pas.</p></div>`}
 
 function guestRecap(){const box=(m,l)=>{const c=counts(m);return `<div class="sec"><h2>${l}</h2><div class="k3"><div class="st hl"><span>Confirmés</span><b>${c.t}</b><span>${c.a} adulte${c.a>1?'s':''} · ${c.k} enfant${c.k>1?'s':''}</span></div><div class="st"><span>En attente</span><b>${c.pend}</b></div><div class="st"><span>Absents</span><b>${c.no}</b></div></div></div>`};
@@ -413,6 +416,7 @@ const personRow=p=>`<div class="prow" data-id="${esc(p.id||uid())}"><input name=
 function guestForm(gid){const g=gid?S.guests.find(x=>x.id===gid):{people:[{}],rsvp:{},group:gFilter&&gFilter!=='?'?gFilter:''};if(!g)return;const id=gid||uid();
 const sel=(m,l)=>{const v=(g.rsvp||{})[m]||'';return `<label class="f">${l}<select name="r_${m}"><option value="" ${!v?'selected':''}>Pas de réponse</option><option value="oui" ${v==='oui'?'selected':''}>Vient</option><option value="non" ${v==='non'?'selected':''}>Ne vient pas</option></select></label>`};
 sheet(gid?'Modifier le foyer':'Nouveau foyer',`${F('name','Nom du foyer',g.name,'text','placeholder="Famille Martin" required')}
+<label class="f">Invité au<select name="inv"><option value="repas" ${g.inv!=='vh'?'selected':''}>Repas, vin d'honneur et lendemain</option><option value="vh" ${g.inv==='vh'?'selected':''}>Vin d'honneur seulement</option></select></label>
 <label class="f">Groupe<select name="group"><option value="">—</option>${GROUPS.map(x=>`<option ${x===g.group?'selected':''}>${esc(x)}</option>`).join('')}</select></label>
 <div class="f" style="margin-bottom:4px">Personnes</div><div id="prows">${(g.people.length?g.people:[{}]).map(personRow).join('')}</div>
 <button type="button" class="btn ghost" data-addp style="width:100%;margin:4px 0 14px"><i class="ti ti-user-plus"></i> Ajouter une personne</button>
@@ -421,7 +425,7 @@ sheet(gid?'Modifier le foyer':'Nouveau foyer',`${F('name','Nom du foyer',g.name,
 const ppl=[...f.querySelectorAll('.prow')].map(r=>({id:r.dataset.id,first:r.querySelector('[name=pf]').value.trim(),kid:r.querySelector('[name=pk]').checked,diet:r.querySelector('[name=pd]').value.trim()})).filter(p=>p.first);
 const name=d.name.trim();if(!name){toast('Donne un nom au foyer');return false}
 if(!ppl.length)ppl.push({id:uid(),first:name,kid:false,diet:''});
-const v={name,group:d.group,notes:d.notes,rsvp:{vh:d.r_vh,repas:d.r_repas,lendemain:d.r_lendemain}};
+const inv=d.inv==='vh'?'vh':'repas';const rv={vh:d.r_vh,repas:inv==='vh'?'':d.r_repas,lendemain:inv==='vh'?'':d.r_lendemain};if(rv.repas==='oui'&&!rv.vh)rv.vh='oui';const v={name,inv,group:d.group,notes:d.notes,rsvp:rv};
 commit(s=>{norm(s);let o=s.guests.find(x=>x.id===id);if(!o){o={id,people:[]};s.guests.push(o)}const old={};o.people.forEach(p=>old[p.id]=p.table);Object.assign(o,v);o.people=ppl.map(p=>({...p,...(old[p.id]?{table:old[p.id]}:{})}))})},gid?delBtn:'');
 const dx=document.getElementById('delx');if(dx)dx.onclick=()=>{close();confirmSheet('Supprimer '+g.name+' ?',()=>commit(s=>{norm(s);s.guests=s.guests.filter(x=>x.id!==gid)}))}}
 sheetEl.addEventListener('click',e=>{if(e.target.closest('[data-addp]')){const c=document.getElementById('prows');c.insertAdjacentHTML('beforeend',personRow({}));c.lastElementChild.querySelector('input').focus()}
@@ -451,7 +455,7 @@ const dx=document.getElementById('delx');if(dx)dx.onclick=()=>{close();commit(s=
 app.addEventListener('click',e=>{
 if(e.target.closest('[data-gnew]')){guestForm();return}
 const ge=e.target.closest('[data-gedit]');if(ge){guestForm(ge.dataset.gedit);return}
-const rs=e.target.closest('[data-rsvp]');if(rs){const[gid,m]=rs.dataset.rsvp.split('|');const g=S.guests.find(x=>x.id===gid);if(!g)return;const cur=(g.rsvp||{})[m]||'';const nx=cur===''?'oui':cur==='oui'?'non':'';commit(s=>{norm(s);const q=s.guests.find(x=>x.id===gid);if(q){q.rsvp=q.rsvp||{};q.rsvp[m]=nx}});return}
+const rs=e.target.closest('[data-rsvp]');if(rs){const[gid,m]=rs.dataset.rsvp.split('|');const g=S.guests.find(x=>x.id===gid);if(!g)return;const cur=(g.rsvp||{})[m]||'';const nx=cur===''?'oui':cur==='oui'?'non':'';commit(s=>{norm(s);const q=s.guests.find(x=>x.id===gid);if(q){q.rsvp=q.rsvp||{};q.rsvp[m]=nx;if(m==='repas'&&nx==='oui'&&!q.rsvp.vh)q.rsvp.vh='oui'}});return}
 const gf=e.target.closest('[data-gf]');if(gf){gFilter=gFilter===gf.dataset.gf&&gf.dataset.gf?'':gf.dataset.gf;render();return}
 if(e.target.closest('[data-tnew]')){tableForm();return}
 if(e.target.closest('[data-tmove]')){moveMode=!moveMode;render();return}
@@ -462,6 +466,19 @@ if(e.target.closest('[data-dreset]')){confirmSheet('Remettre les règles de bois
 if(e.target.closest('[data-marge]')){e.preventDefault();sheet('Marge de sécurité',F('marge','Marge ajoutée aux quantités (%)',S.marge,'number','min="0" max="100" step="1" inputmode="numeric"'),d=>{const v=+d.marge||0;commit(s=>{s.marge=v})});return}
 });
 app.addEventListener('input',e=>{if(e.target.id!=='gsearch')return;gSearch=e.target.value;const l=document.getElementById('glist');if(l)l.innerHTML=gListHTML()});
+/* import */
+function parseImport(txt){let inv='repas';const out=[];txt.split(/\r?\n/).forEach(l=>{l=l.trim();if(!l)return;
+if(l.startsWith('#')){const x=l.toLowerCase();inv=(x.includes('seul')||(x.includes('honneur')&&!x.includes('repas')))?'vh':'repas';return}
+let name,ppl;const i=l.indexOf(':');if(i>0){name=l.slice(0,i).trim();ppl=l.slice(i+1).split(',').map(s=>s.trim()).filter(Boolean)}else{name=l;ppl=[l]}
+if(!ppl.length)ppl=[name];out.push({name,inv,people:ppl.map(p=>({first:p.replace(/\(enfant\)/i,'').trim(),kid:/\(enfant\)/i.test(p)}))})});return out}
+function importForm(){sheet('Importer des invités',`<p class="sub" style="color:var(--mute);margin:0 0 10px;font-size:14px">Une ligne par foyer : <b>Nom du foyer : Prénom, Prénom</b>. Ajoute (enfant) après un prénom si besoin. Une ligne qui commence par <b># Vin d'honneur seulement</b> fait passer les foyers suivants en vin d'honneur seul ; <b># Repas</b> revient au repas.</p>
+<label class="f">Liste<textarea name="txt" rows="12" placeholder="# Repas&#10;Famille Martin : Paul, Léa, Hugo (enfant)&#10;# Vin d'honneur seulement&#10;Julie et Thomas : Julie, Thomas"></textarea></label><p id="impPrev" class="sub" style="color:var(--mute);margin:0 0 10px"></p>`,d=>{
+const L=parseImport(d.txt);const have=new Set(S.guests.map(g=>g.name.toLowerCase()));const add=L.filter(g=>!have.has(g.name.toLowerCase())).map(g=>({id:uid(),name:g.name,inv:g.inv,group:'',notes:'',rsvp:{},people:g.people.map(p=>({id:uid(),first:p.first,kid:p.kid,diet:''}))}));
+if(!add.length){toast(L.length?'Ces foyers sont déjà dans la liste':'Rien à importer');return false}
+commit(s=>{norm(s);const hv=new Set(s.guests.map(g=>g.name.toLowerCase()));add.forEach(g=>{if(!hv.has(g.name.toLowerCase()))s.guests.push(g)})});
+toast(add.length+' foyers importés ('+add.reduce((a,g)=>a+g.people.length,0)+' personnes)'+(L.length>add.length?', '+(L.length-add.length)+' déjà présents ignorés':''))},'','Importer');
+const ta=sheetEl.querySelector('textarea[name=txt]'),pv=document.getElementById('impPrev');ta.addEventListener('input',()=>{const L=parseImport(ta.value);const n=L.reduce((a,g)=>a+g.people.length,0),v=L.filter(g=>g.inv==='vh').length;pv.textContent=L.length?`${L.length} foyers, ${n} personnes${v?` (dont ${v} foyers au vin d'honneur seulement)`:''}`:''})}
+app.addEventListener('click',e=>{if(e.target.closest('[data-gimp]'))importForm()});
 /* glisser les tables */
 let drag=null;
 app.addEventListener('pointerdown',e=>{if(!moveMode)return;const t=e.target.closest('.tbl');const room=document.getElementById('room');if(!t||!room)return;e.preventDefault();t.setPointerCapture(e.pointerId);drag={t,id:t.dataset.tedit,rect:room.getBoundingClientRect()}});
