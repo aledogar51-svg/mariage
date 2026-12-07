@@ -6,6 +6,9 @@
 <meta name="theme-color" content="#4a1f3d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mariage">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Notre mariage</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap">
@@ -315,6 +318,7 @@ catch(e){if(e instanceof NeedAuth){token=null;return start()}
  if(String(e.message).includes('404')){LS.del('fileId');fileId=null;toast('Fichier introuvable, choisis-le à nouveau');return start()}
  if(S){setSync('<i class="ti ti-cloud-off"></i> Hors ligne',1)}else gateView('Connexion impossible','Vérifie ta connexion internet puis recharge la page.','')}}
 start();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
 </body>
