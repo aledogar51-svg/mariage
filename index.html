@@ -467,15 +467,17 @@ if(e.target.closest('[data-marge]')){e.preventDefault();sheet('Marge de sécurit
 });
 app.addEventListener('input',e=>{if(e.target.id!=='gsearch')return;gSearch=e.target.value;const l=document.getElementById('glist');if(l)l.innerHTML=gListHTML()});
 /* import */
-function parseImport(txt){let inv='repas';const out=[];txt.split(/\r?\n/).forEach(l=>{l=l.trim();if(!l)return;
-if(l.startsWith('#')){const x=l.toLowerCase();inv=(x.includes('seul')||(x.includes('honneur')&&!x.includes('repas')))?'vh':'repas';return}
+function parseImport(txt){let inv='repas',st='';const out=[];txt.split(/\r?\n/).forEach(l=>{l=l.trim();if(!l)return;
+if(l.startsWith('#')){const x=l.toLowerCase();inv=(x.includes('seul')||(x.includes('honneur')&&!x.includes('repas')))?'vh':'repas';st=/ne viennent pas|absent|\bnon\b/.test(x)?'non':/viennent|\boui\b|présents/.test(x)?'oui':'';return}
+let note='';const k=l.indexOf('//');if(k>=0){note=l.slice(k+2).trim();l=l.slice(0,k).trim()}
 let name,ppl;const i=l.indexOf(':');if(i>0){name=l.slice(0,i).trim();ppl=l.slice(i+1).split(',').map(s=>s.trim()).filter(Boolean)}else{name=l;ppl=[l]}
-if(!ppl.length)ppl=[name];out.push({name,inv,people:ppl.map(p=>({first:p.replace(/\(enfant\)/i,'').trim(),kid:/\(enfant\)/i.test(p)}))})});return out}
+if(!ppl.length)ppl=[name];const rsvp=st==='oui'?(inv==='vh'?{vh:'oui'}:{vh:'oui',repas:'oui'}):st==='non'?(inv==='vh'?{vh:'non'}:{vh:'non',repas:'non',lendemain:'non'}):{};
+out.push({name,inv,rsvp,note,people:ppl.map(p=>({first:p.replace(/\(enfant\)/i,'').trim(),kid:/\(enfant\)/i.test(p)}))})});return out}
 function importForm(){sheet('Importer des invités',`<p class="sub" style="color:var(--mute);margin:0 0 10px;font-size:14px">Une ligne par foyer : <b>Nom du foyer : Prénom, Prénom</b>. Ajoute (enfant) après un prénom si besoin. Une ligne qui commence par <b># Vin d'honneur seulement</b> fait passer les foyers suivants en vin d'honneur seul ; <b># Repas</b> revient au repas.</p>
-<label class="f">Liste<textarea name="txt" rows="12" placeholder="# Repas&#10;Famille Martin : Paul, Léa, Hugo (enfant)&#10;# Vin d'honneur seulement&#10;Julie et Thomas : Julie, Thomas"></textarea></label><p id="impPrev" class="sub" style="color:var(--mute);margin:0 0 10px"></p>`,d=>{
-const L=parseImport(d.txt);const have=new Set(S.guests.map(g=>g.name.toLowerCase()));const add=L.filter(g=>!have.has(g.name.toLowerCase())).map(g=>({id:uid(),name:g.name,inv:g.inv,group:'',notes:'',rsvp:{},people:g.people.map(p=>({id:uid(),first:p.first,kid:p.kid,diet:''}))}));
+<label class="cb"><input type="checkbox" name="replace"> Remplacer toute la liste actuelle</label><label class="f">Liste<textarea name="txt" rows="12" placeholder="# Repas&#10;Famille Martin : Paul, Léa, Hugo (enfant)&#10;# Vin d'honneur seulement&#10;Julie et Thomas : Julie, Thomas"></textarea></label><p id="impPrev" class="sub" style="color:var(--mute);margin:0 0 10px"></p>`,d=>{
+const L=parseImport(d.txt);const repl=!!d.replace;const have=new Set(repl?[]:S.guests.map(g=>g.name.toLowerCase()));const add=L.filter(g=>!have.has(g.name.toLowerCase())).map(g=>({id:uid(),name:g.name,inv:g.inv,group:'',notes:g.note,rsvp:g.rsvp,people:g.people.map(p=>({id:uid(),first:p.first,kid:p.kid,diet:''}))}));
 if(!add.length){toast(L.length?'Ces foyers sont déjà dans la liste':'Rien à importer');return false}
-commit(s=>{norm(s);const hv=new Set(s.guests.map(g=>g.name.toLowerCase()));add.forEach(g=>{if(!hv.has(g.name.toLowerCase()))s.guests.push(g)})});
+commit(s=>{norm(s);if(repl)s.guests=[];const hv=new Set(s.guests.map(g=>g.name.toLowerCase()));add.forEach(g=>{if(!hv.has(g.name.toLowerCase()))s.guests.push(g)})});
 toast(add.length+' foyers importés ('+add.reduce((a,g)=>a+g.people.length,0)+' personnes)'+(L.length>add.length?', '+(L.length-add.length)+' déjà présents ignorés':''))},'','Importer');
 const ta=sheetEl.querySelector('textarea[name=txt]'),pv=document.getElementById('impPrev');ta.addEventListener('input',()=>{const L=parseImport(ta.value);const n=L.reduce((a,g)=>a+g.people.length,0),v=L.filter(g=>g.inv==='vh').length;pv.textContent=L.length?`${L.length} foyers, ${n} personnes${v?` (dont ${v} foyers au vin d'honneur seulement)`:''}`:''})}
 app.addEventListener('click',e=>{if(e.target.closest('[data-gimp]'))importForm()});
