@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4a1f3d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mariage">
+<title>Notre mariage</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<script>
+/* ====== À REMPLIR (voir les instructions) ====== */
+const CONFIG = {
+  CLIENT_ID: "",   /* ID client OAuth, se termine par .apps.googleusercontent.com */
+  API_KEY:   "",   /* Clé API (pour choisir le fichier partagé) */
+  APP_ID:    ""    /* Numéro du projet Google Cloud (que des chiffres) */
+};
+/* ================================================ */
+</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf6f6,#17100f);--card:light-dark(#ffffff,#241a1d);--ink:light-dark(#2a1723,#f4e9ec);--mute:light-dark(#7a6470,#b9a5ad);--line:light-dark(#efdfe3,#3a2a30);--plum:light-dark(#4a1f3d,#2d1426);--blush:light-dark(#f7e4e8,#3a2230);--rose:light-dark(#b8456c,#e98aaa);--gold:light-dark(#a87a2e,#e0b866);--ok:light-dark(#2f7a52,#7fd1a3);--bad:light-dark(#b3261e,#ff8a80)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto}
+.hero{background:var(--plum);color:#fbeef2;padding:calc(18px + env(safe-area-inset-top)) 20px 26px;border-radius:0 0 26px 26px}
+.hero .top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;opacity:.9}
+.hero .ic{background:none;border:0;color:inherit;width:44px;height:44px;border-radius:50%;font-size:20px}
+.hero .main{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:6px}
+.jj{font-family:"Cormorant Garamond",serif;font-size:clamp(56px,16vw,76px);font-weight:600;line-height:1}
+.ring{width:118px;height:118px;flex:none;position:relative}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-weight:600;font-size:20px;line-height:1.1}.ring b small{display:block;font-weight:400;font-size:12px;opacity:.85}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:16px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.st span{font-size:13px;color:var(--mute)}.st b{display:block;font-size:20px;font-weight:600;white-space:nowrap}
+.st.hl{background:var(--blush);border-color:transparent}.st.hl b{color:var(--rose)}
+.sec{padding:6px 16px 14px}
+.sec h2{font-size:24px;margin:10px 0 8px;display:flex;justify-content:space-between;align-items:baseline}
+.sec h2 a{font:500 14px Inter,sans-serif;color:var(--rose);text-decoration:none}
+.list{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;border:0;border-top:1px solid var(--line);min-height:56px;width:100%;background:none;text-align:left}
+.row:first-child{border-top:0}.row .tx{flex:1}.row .tx div:first-child{font-weight:500}
+.row .sub{font-size:13px;color:var(--mute)}.row .amt{font-weight:600;white-space:nowrap}
+.late{color:var(--bad)!important}.empty{padding:16px;color:var(--mute);font-size:14px;text-align:center}
+.chk{width:26px;height:26px;flex:none;border-radius:8px;border:2px solid var(--rose);background:none;display:grid;place-items:center;color:#fff;font-size:16px}.chk.on{background:var(--rose)}
+.done .tx div:first-child{text-decoration:line-through;color:var(--mute)}
+.ico{width:40px;height:40px;flex:none;border-radius:12px;background:var(--blush);color:var(--rose);display:grid;place-items:center;font-size:20px}
+.pill{font-size:12px;padding:3px 9px;border-radius:20px;white-space:nowrap;font-weight:500}
+.p-trouver{background:light-dark(#efe9eb,#33282c);color:var(--mute)}.p-reserve{background:light-dark(#fbefd9,#3b2f19);color:var(--gold)}.p-solde{background:light-dark(#e2f2e8,#16301f);color:var(--ok)}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--rose);border-radius:3px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:22px;padding:8px 12px;font-size:14px;display:flex;gap:6px;align-items:center;min-height:40px}
+.btn{border:0;background:var(--rose);color:#fff;border-radius:12px;padding:12px 16px;font-weight:600;min-height:46px}
+.btn.ghost{background:var(--blush);color:var(--rose)}.btn.danger{background:none;color:var(--bad);border:1px solid var(--line)}
+.bar2{display:flex;gap:8px;flex-wrap:wrap}
+.pagehead{padding:calc(18px + env(safe-area-inset-top)) 16px 4px;display:flex;justify-content:space-between;align-items:center;gap:10px}.pagehead h1{font-size:34px}
+.note{font-size:13px;color:var(--mute);padding:0 16px}
+.fiche-top{background:var(--plum);color:#fbeef2;padding:calc(14px + env(safe-area-inset-top)) 16px 22px;border-radius:0 0 26px 26px}
+.fiche-top .back{background:none;border:0;color:inherit;font-size:15px;display:flex;align-items:center;gap:4px;min-height:44px;padding:0}
+.fiche-top h1{font-size:34px;margin-top:4px}.fiche-top .cat{opacity:.85;font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;padding:14px 16px 4px}
+.act{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center;font-size:13px;color:var(--ink);text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:4px;min-height:64px;justify-content:center}.act i{font-size:22px;color:var(--rose)}
+.kv{display:grid;grid-template-columns:7.5em 1fr;gap:6px 10px;padding:12px 14px;font-size:15px;margin:0}.kv dt{color:var(--mute);font-size:14px}.kv dd{margin:0;overflow-wrap:anywhere}
+.notes{white-space:pre-wrap;padding:12px 14px;font-size:15px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav.tabs .in{display:grid;grid-template-columns:repeat(4,1fr);width:100%;max-width:560px}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 10px;font-size:12px;color:var(--mute);text-decoration:none;min-height:56px}nav.tabs a i{font-size:22px}nav.tabs a.on{color:var(--rose);font-weight:600}
+.ov{position:fixed;inset:0;background:rgba(20,8,16,.5);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.sheet{background:var(--bg);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+.sheet h2{font-size:26px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}.sheet h2 button{background:none;border:0;font-size:22px;width:44px;height:44px}
+.f{display:block;margin-bottom:12px;font-size:14px;color:var(--mute)}
+.f input,.f select,.f textarea{display:block;width:100%;margin-top:4px;font-size:16px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:46px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cb{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:15px}.cb input{width:22px;height:22px;accent-color:var(--rose)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;z-index:20;transition:opacity .3s;max-width:90vw;text-align:center}
+.addline{display:flex;gap:8px;padding:0 16px 12px}.addline input{flex:1;font-size:16px;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);min-height:46px}
+.sync{position:fixed;right:10px;bottom:calc(66px + env(safe-area-inset-bottom));font-size:12px;padding:4px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--mute);z-index:6;display:flex;gap:4px;align-items:center}
+.sync.err{color:var(--bad);border-color:var(--bad)}
+.gate{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:32px 24px;gap:18px;text-align:center}
+.gate h1{font-size:44px}.gate p{color:var(--mute);margin:0}
+.gate .btn{width:100%;max-width:340px;margin:0 auto}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap" id="app"></main>
+<nav class="tabs hide" id="tabs"><div class="in">
+<a href="#accueil" data-v="accueil"><i class="ti ti-heart" aria-hidden="true"></i>Accueil</a>
+<a href="#prestataires" data-v="prestataires"><i class="ti ti-address-book" aria-hidden="true"></i>Prestataires</a>
+<a href="#paiements" data-v="paiements"><i class="ti ti-wallet" aria-hidden="true"></i>Paiements</a>
+<a href="#taches" data-v="taches"><i class="ti ti-checklist" aria-hidden="true"></i>À faire</a>
+</div></nav>
+<div id="syncb" class="sync hide"></div>
+<div id="sheet"></div>
+
+<script src="https://accounts.google.com/gsi/client" async></script>
+<script src="https://apis.google.com/js/api.js" async></script>
+<script>
+{
+const FILE_NAME='mariage-donnees.json';
+const SCOPE='https://www.googleapis.com/auth/drive.file';
+const DEMO=new URLSearchParams(location.search).has('demo')||!CONFIG.CLIENT_ID;
+const LS={get:k=>{try{return JSON.parse(localStorage.getItem('mar-'+k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem('mar-'+k,JSON.stringify(v))}catch(e){}},del:k=>{try{localStorage.removeItem('mar-'+k)}catch(e){}}};
+const SEED=()=>({date:"2027-06-12",budget:0,providers:["Salle","Traiteur","Photographe","DJ / musique","Fleuriste","Robe","Costume","Alliances","Faire-part","Gâteau"].map((c,i)=>({id:'s'+i,cat:c,name:"",status:"trouver",total:0,payments:[],rdv:[]})),tasks:[]});
+
+const CATS={"Salle":"building-castle","Traiteur":"tools-kitchen-2","Photographe":"camera","Vidéaste":"video","DJ / musique":"music","Fleuriste":"flower","Robe":"hanger","Costume":"shirt","Alliances":"circles","Coiffure / maquillage":"brush","Gâteau":"cake","Faire-part":"mail","Décoration":"sparkles","Cérémonie":"heart","Transport":"car","Hébergement":"bed","Animation":"confetti","Autre":"dots"};
+const app=document.getElementById('app'),sheetEl=document.getElementById('sheet'),tabs=document.getElementById('tabs'),syncb=document.getElementById('syncb');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const fmt=new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',minimumFractionDigits:0,maximumFractionDigits:2});
+const eur=n=>fmt.format(Math.round((+n||0)*100)/100);
+const pd=s=>{if(!s)return null;const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+const days=s=>Math.round((pd(s)-today())/864e5);
+const fdate=s=>{const d=pd(s);if(!d)return 'Sans date';return d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short',...(d.getFullYear()!==today().getFullYear()?{year:'numeric'}:{})})};
+const icon=c=>CATS[c]||'dots';
+const pname=p=>p.name||p.cat;
+const paid=p=>p.payments.filter(x=>x.paid).reduce((a,x)=>a+(+x.amount||0),0);
+const scheduled=p=>p.payments.reduce((a,x)=>a+(+x.amount||0),0);
+const reste=p=>Math.max(0,(+p.total||0)-paid(p));
+const status=p=>p.status==='trouver'?['trouver','À trouver']:((+p.total>0&&paid(p)>=+p.total)?['solde','Soldé']:['reserve','Réservé']);
+
+let S=null,fileId=LS.get('fileId'),ver=LS.get('ver'),token=LS.get('token'),me=LS.get('me');
+const prov=id=>S.providers.find(p=>p.id===id);
+const clone=o=>JSON.parse(JSON.stringify(o));
+
+/* ---------- Google ---------- */
+let tokenClient=null,pendingAuth=null;
+function waitFor(test){return new Promise(r=>{const t=setInterval(()=>{if(test()){clearInterval(t);r()}},100)})}
+async function getToken(prompt){await waitFor(()=>window.google&&google.accounts&&google.accounts.oauth2);
+if(!tokenClient)tokenClient=google.accounts.oauth2.initTokenClient({client_id:CONFIG.CLIENT_ID,scope:SCOPE,callback:r=>{const p=pendingAuth;pendingAuth=null;if(!p)return;if(r.error)p.rej(r);else{token={v:r.access_token,exp:Date.now()+(r.expires_in-60)*1000};LS.set('token',token);p.res(token.v)}},error_callback:e=>{const p=pendingAuth;pendingAuth=null;if(p)p.rej(e)}});
+return new Promise((res,rej)=>{pendingAuth={res,rej};tokenClient.requestAccessToken({prompt:prompt??'',...(me?{login_hint:me}:{})})})}
+const hasToken=()=>token&&token.exp>Date.now();
+class NeedAuth extends Error{}
+async function api(url,opt={}){if(!hasToken())throw new NeedAuth();
+const r=await fetch(url,{...opt,headers:{...(opt.headers||{}),Authorization:'Bearer '+token.v}});
+if(r.status===401){token=null;LS.del('token');throw new NeedAuth()}
+if(!r.ok)throw new Error('Drive '+r.status+' '+(await r.text()).slice(0,200));
+return r}
+const D='https://www.googleapis.com/drive/v3/files',U='https://www.googleapis.com/upload/drive/v3/files';
+async function findFile(){const q=encodeURIComponent(`name='${FILE_NAME}' and trashed=false`);return (await (await api(`${D}?q=${q}&spaces=drive&fields=files(id,name,owners(displayName))`)).json()).files||[]}
+async function meta(){return (await api(`${D}/${fileId}?fields=version,name`)).json()}
+async function download(){return (await api(`${D}/${fileId}?alt=media`)).json()}
+async function upload(data){const r=await (await api(`${U}/${fileId}?uploadType=media&fields=version`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})).json();return r.version}
+async function createFile(data){const b='mar'+uid();const body=`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name:FILE_NAME,mimeType:'application/json'})}\r\n--${b}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(data)}\r\n--${b}--`;
+return (await api(`${U}?uploadType=multipart&fields=id,version`,{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body})).json()}
+async function whoami(){try{const r=await (await api('https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)')).json();me=r.user.emailAddress;LS.set('me',me)}catch(e){}}
+async function shareWith(email){await api(`${D}/${fileId}/permissions?sendNotificationEmail=true`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:'writer',type:'user',emailAddress:email})})}
+function pickFile(){return new Promise(async(res,rej)=>{await waitFor(()=>window.gapi);gapi.load('picker',()=>{const P=google.picker;
+const mine=new P.DocsView(P.ViewId.DOCS).setQuery(FILE_NAME).setMode(P.DocsViewMode.LIST);const shared=new P.DocsView(P.ViewId.DOCS).setOwnedByMe(false).setQuery(FILE_NAME).setMode(P.DocsViewMode.LIST);
+new P.PickerBuilder().setAppId(CONFIG.APP_ID).setDeveloperKey(CONFIG.API_KEY).setOAuthToken(token.v).setLocale('fr').setTitle('Choisis '+FILE_NAME).addView(shared).addView(mine)
+.setCallback(d=>{if(d.action===P.Action.PICKED)res(d.docs[0].id);else if(d.action===P.Action.CANCEL)rej(new Error('cancel'))}).build().setVisible(true)})})}
+
+/* ---------- Sync ---------- */
+let queue=[],busy=false,authWait=false;
+function setSync(t,err){syncb.classList.toggle('hide',DEMO||!t);syncb.classList.toggle('err',!!err);syncb.innerHTML=t||''}
+function commit(fn){fn(S);LS.set('cache',S);render();if(DEMO)return;queue.push(fn);LS.set('dirty',true);run()}
+async function run(){if(busy||authWait)return;busy=true;
+try{while(queue.length){setSync('<i class="ti ti-refresh"></i> Enregistrement…');const fn=queue[0];const m=await meta();
+if(m.version!==ver){const remote=await download();fn(remote);S=remote}
+ver=await upload(S);LS.set('ver',ver);LS.set('cache',S);queue.shift();render()}
+LS.set('dirty',false);setSync('<i class="ti ti-cloud-check"></i> Enregistré');setTimeout(()=>{if(!queue.length&&!busy)setSync('')},2500)}
+catch(e){if(e instanceof NeedAuth){authWait=true;setSync('<button class="btn ghost" style="min-height:32px;padding:4px 10px" id="reauth">Se reconnecter pour enregistrer</button>',1)}else{setSync('<i class="ti ti-cloud-off"></i> Non enregistré · réessai…',1);setTimeout(run,8000)}}
+finally{busy=false}}
+syncb.addEventListener('click',async e=>{if(!e.target.closest('#reauth'))return;try{await getToken('');authWait=false;run()}catch(x){toast('Connexion annulée')}});
+async function refresh(){if(DEMO||busy||queue.length||!hasToken()||!fileId)return;try{const m=await meta();if(m.version!==ver){S=await download();ver=m.version;LS.set('ver',ver);LS.set('cache',S);render();toast('Données mises à jour')}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh()});
+setInterval(()=>{if(document.visibilityState==='visible')refresh()},60000);
+
+/* ---------- Vues ---------- */
+function totals(){const act=S.providers.filter(p=>p.status!=='trouver');const eng=act.reduce((a,p)=>a+(+p.total||0),0);const pay=S.providers.reduce((a,p)=>a+paid(p),0);return{eng,pay,rest:Math.max(0,eng-pay),pct:eng?Math.round(pay/eng*100):0}}
+function dues(){const out=[];S.providers.forEach(p=>p.payments.forEach(x=>{if(!x.paid)out.push({p,x})}));return out.sort((a,b)=>(a.x.due||'9999').localeCompare(b.x.due||'9999'))}
+function rdvs(){const out=[];const t=today();S.providers.forEach(p=>(p.rdv||[]).forEach(r=>{if(r.date&&pd(r.date)>=t)out.push({p,r})}));return out.sort((a,b)=>(a.r.date+(a.r.time||'')).localeCompare(b.r.date+(b.r.time||'')))}
+function dueRow({p,x}){const d=x.due?days(x.due):null;const late=!x.paid&&d!==null&&d<0;
+return `<button class="row" data-go="p-${esc(p.id)}"><span class="ico"><i class="ti ti-${icon(p.cat)}" aria-hidden="true"></i></span><span class="tx"><div>${esc(pname(p))} · ${esc(x.label||'Paiement')}</div><div class="sub ${late?'late':''}">${x.due?fdate(x.due)+(late?' · en retard':(!x.paid&&d<=30?' · dans '+d+' j':'')):'Sans date'}</div></span><span class="amt">${eur(x.amount)}</span></button>`}
+function taskRow(t){return `<div class="row ${t.done?'done':''}"><button class="chk ${t.done?'on':''}" data-task="${esc(t.id)}" aria-label="Cocher">${t.done?'<i class="ti ti-check"></i>':''}</button><span class="tx"><div>${esc(t.label)}</div>${t.due?`<div class="sub ${!t.done&&days(t.due)<0?'late':''}">${fdate(t.due)}</div>`:''}</span><button class="chk" style="border:0;color:var(--mute)" data-deltask="${esc(t.id)}" aria-label="Supprimer"><i class="ti ti-x"></i></button></div>`}
+function provRow(p){const[k,l]=status(p);const tot=+p.total||0;const pc=tot?Math.min(100,Math.round(paid(p)/tot*100)):0;
+return `<button class="row" data-go="p-${esc(p.id)}"><span class="ico"><i class="ti ti-${icon(p.cat)}" aria-hidden="true"></i></span><span class="tx"><div>${esc(pname(p))}</div><div class="sub">${p.name?esc(p.cat)+' · ':''}${tot?eur(paid(p))+' / '+eur(tot):'Montant à renseigner'}</div>${tot?`<div class="bar"><i style="width:${pc}%"></i></div>`:''}</span><span class="pill p-${k}">${l}</span></button>`}
+
+function home(){const T=totals();const J=days(S.date);const C=2*Math.PI*48;
+const d=dues().slice(0,5),r=rdvs().slice(0,3),tk=S.tasks.filter(t=>!t.done).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')).slice(0,5);
+const nb=S.providers.filter(p=>p.status!=='trouver').length;
+return `<section class="hero"><div class="top"><span>${esc(fdate(S.date))}</span><button class="ic" data-act="settings" aria-label="Réglages"><i class="ti ti-settings"></i></button></div>
+<div class="main"><div><div style="font-size:14px;opacity:.85">Notre mariage</div><div class="jj">${J>0?'J-'+J:J===0?'Jour J':'Mariés'}</div><div style="font-size:14px;opacity:.85">${nb} / ${S.providers.length} prestataires réservés</div></div>
+<div class="ring"><svg viewBox="0 0 110 110"><circle cx="55" cy="55" r="48" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="10"/><circle cx="55" cy="55" r="48" fill="none" stroke="#f0a9c0" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C*T.pct/100} ${C}"/></svg><b><span>${T.pct} %<small>payé</small></span></b></div></div></section>
+${DEMO?'<p class="note" style="padding-top:12px">Mode démo : les données restent sur cet appareil.</p>':''}
+<div class="stats"><div class="st hl"><span>Reste à payer</span><b>${eur(T.rest)}</b></div><div class="st"><span>Déjà payé</span><b>${eur(T.pay)}</b></div><div class="st"><span>Total engagé</span><b>${eur(T.eng)}</b></div><button class="st" data-act="settings" style="text-align:left"><span>Budget prévu</span><b>${S.budget?eur(S.budget):'À définir'}</b>${S.budget?`<span class="${T.eng>S.budget?'late':''}">${T.eng>S.budget?'Dépassé de '+eur(T.eng-S.budget):'Marge '+eur(S.budget-T.eng)}</span>`:''}</button></div>
+<div class="sec"><h2>Prochaines échéances <a href="#paiements">Tout voir</a></h2><div class="list">${d.length?d.map(dueRow).join(''):'<div class="empty">Aucun paiement prévu. Ajoute-les depuis la fiche d\'un prestataire.</div>'}</div></div>
+<div class="sec"><h2>Rendez-vous</h2><div class="list">${r.length?r.map(({p,r})=>`<button class="row" data-go="p-${esc(p.id)}"><span class="ico"><i class="ti ti-calendar-event" aria-hidden="true"></i></span><span class="tx"><div>${esc(r.label||'Rendez-vous')} · ${esc(pname(p))}</div><div class="sub">${fdate(r.date)}${r.time?' à '+esc(r.time):''}</div></span></button>`).join(''):'<div class="empty">Aucun rendez-vous à venir.</div>'}</div></div>
+<div class="sec"><h2>À faire <a href="#taches">Tout voir</a></h2><div class="list">${tk.length?tk.map(taskRow).join(''):'<div class="empty">Rien à faire pour l\'instant.</div>'}</div></div>
+<div class="sec"><h2>Prestataires <a href="#prestataires">Liste</a></h2><div class="chips">${S.providers.map(p=>{const[k]=status(p);return `<button class="chip" data-go="p-${esc(p.id)}"><i class="ti ti-${icon(p.cat)}" style="color:${k==='trouver'?'var(--mute)':k==='solde'?'var(--ok)':'var(--gold)'}" aria-hidden="true"></i>${esc(pname(p))}</button>`}).join('')}</div></div>`}
+
+function providers(){const order={reserve:0,solde:1,trouver:2};const ps=[...S.providers].sort((a,b)=>order[status(a)[0]]-order[status(b)[0]]);
+return `<div class="pagehead"><h1>Prestataires</h1><button class="btn" data-act="newprov"><i class="ti ti-plus"></i> Ajouter</button></div><div class="sec"><div class="list">${ps.length?ps.map(provRow).join(''):'<div class="empty">Ajoute votre premier prestataire.</div>'}</div></div>`}
+
+function payments(){const all=dues();const t=today();const late=all.filter(o=>o.x.due&&pd(o.x.due)<t),next=all.filter(o=>!(o.x.due&&pd(o.x.due)<t));const done=[];S.providers.forEach(p=>p.payments.forEach(x=>{if(x.paid)done.push({p,x})}));done.sort((a,b)=>(b.x.due||'').localeCompare(a.x.due||''));const T=totals();
+return `<div class="pagehead"><h1>Paiements</h1></div><div class="stats"><div class="st hl"><span>Reste à payer</span><b>${eur(T.rest)}</b></div><div class="st"><span>Déjà payé</span><b>${eur(T.pay)}</b></div></div>
+${late.length?`<div class="sec"><h2 class="late">En retard</h2><div class="list">${late.map(dueRow).join('')}</div></div>`:''}
+<div class="sec"><h2>À venir</h2><div class="list">${next.length?next.map(dueRow).join(''):'<div class="empty">Aucun paiement à venir.</div>'}</div></div>
+<div class="sec"><h2>Déjà payés</h2><div class="list">${done.length?done.map(dueRow).join(''):'<div class="empty">Rien de payé pour l\'instant.</div>'}</div></div>
+<p class="note">Le reste à payer compare le prix total de chaque prestataire réservé aux paiements cochés « payé ».</p>`}
+
+function tasks(){const open=S.tasks.filter(t=>!t.done).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')),done=S.tasks.filter(t=>t.done);
+return `<div class="pagehead"><h1>À faire</h1></div><form class="addline" id="addtask"><input name="label" placeholder="Envoyer les faire-part" aria-label="Nouvelle tâche" required><input name="due" type="date" aria-label="Pour le" style="flex:0 0 9.5em"><button class="btn" aria-label="Ajouter"><i class="ti ti-plus"></i></button></form>
+<div class="sec"><div class="list">${open.length?open.map(taskRow).join(''):'<div class="empty">Ajoute ta première tâche ci-dessus.</div>'}</div></div>
+${done.length?`<div class="sec"><h2>Fait</h2><div class="list">${done.map(taskRow).join('')}</div></div>`:''}`}
+
+function fiche(id){const p=prov(id);if(!p)return providers();const[k,l]=status(p);const tot=+p.total||0;
+const site=p.site?(/^https?:\/\//i.test(p.site)?p.site:'https://'+p.site):'';
+const acts=[p.phone&&`<a class="act" href="tel:${esc(p.phone.replace(/[^\d+]/g,''))}"><i class="ti ti-phone" aria-hidden="true"></i>Appeler</a>`,p.address&&`<a class="act" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.address)}"><i class="ti ti-map-pin" aria-hidden="true"></i>Itinéraire</a>`,p.email&&`<a class="act" href="mailto:${esc(p.email)}"><i class="ti ti-mail" aria-hidden="true"></i>E-mail</a>`,site&&`<a class="act" target="_blank" rel="noopener" href="${esc(site)}"><i class="ti ti-world" aria-hidden="true"></i>Site</a>`].filter(Boolean);
+const pays=[...p.payments].sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999'));const rv=[...(p.rdv||[])].sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+const info=[['Contact',p.contact],['Téléphone',p.phone],['E-mail',p.email],['Adresse',p.address],['Site',p.site]].filter(x=>x[1]);
+return `<section class="fiche-top"><button class="back" data-go="prestataires"><i class="ti ti-chevron-left"></i> Prestataires</button><h1>${esc(pname(p))}</h1><div class="cat"><i class="ti ti-${icon(p.cat)}" aria-hidden="true"></i>${esc(p.cat)}<span class="pill p-${k}">${l}</span></div></section>
+${acts.length?`<div class="acts">${acts.join('')}</div>`:''}
+<div class="stats"><div class="st"><span>Prix total</span><b>${tot?eur(tot):'—'}</b></div><div class="st hl"><span>Reste à payer</span><b>${eur(reste(p))}</b></div></div>
+${tot&&scheduled(p)<tot?`<p class="note">${eur(tot-scheduled(p))} pas encore planifiés en paiements.</p>`:''}
+<div class="sec"><h2>Paiements <a href="#" data-act="newpay">+ Ajouter</a></h2><div class="list">${pays.length?pays.map(x=>{const late=!x.paid&&x.due&&days(x.due)<0;return `<div class="row ${x.paid?'done':''}"><button class="chk ${x.paid?'on':''}" data-pay="${esc(x.id)}" aria-label="Marquer payé">${x.paid?'<i class="ti ti-check"></i>':''}</button><button class="tx" data-editpay="${esc(x.id)}" style="background:none;border:0;text-align:left;padding:0"><div>${esc(x.label||'Paiement')}</div><div class="sub ${late?'late':''}">${x.paid?'Payé':''}${x.paid&&x.due?' · ':''}${x.due?fdate(x.due):x.paid?'':'Sans date'}${late?' · en retard':''}</div></button><span class="amt">${eur(x.amount)}</span></div>`}).join(''):'<div class="empty">Ajoute l\'acompte, les versements et le solde.</div>'}</div></div>
+<div class="sec"><h2>Rendez-vous <a href="#" data-act="newrdv">+ Ajouter</a></h2><div class="list">${rv.length?rv.map(r=>{const past=pd(r.date)<today();return `<button class="row" data-editrdv="${esc(r.id)}"><span class="ico"><i class="ti ti-calendar-event" aria-hidden="true"></i></span><span class="tx"><div>${esc(r.label||'Rendez-vous')}</div><div class="sub" style="${past?'':'color:var(--rose)'}">${fdate(r.date)}${r.time?' à '+esc(r.time):''}${past?' · passé':''}</div></span></button>`}).join(''):'<div class="empty">Aucun rendez-vous noté.</div>'}</div></div>
+<div class="sec"><h2>Coordonnées <a href="#" data-act="editprov">Modifier</a></h2><div class="list">${info.length?`<dl class="kv">${info.map(([a,b])=>`<dt>${a}</dt><dd>${esc(b)}</dd>`).join('')}</dl>`:'<div class="empty">Ajoute l\'adresse, le téléphone et le nom du contact.</div>'}</div></div>
+<div class="sec"><h2>Notes</h2><div class="list">${p.notes?`<div class="notes">${esc(p.notes)}</div>`:'<div class="empty">Rien de noté (menu choisi, options, horaires…).</div>'}</div></div>
+<div class="sec bar2"><button class="btn ghost" data-act="editprov" style="flex:1"><i class="ti ti-edit"></i> Modifier la fiche</button><button class="btn danger" data-act="delprov"><i class="ti ti-trash"></i> Supprimer</button></div>`}
+
+const view=()=>(location.hash||'#accueil').slice(1);
+function render(){if(!S)return;tabs.classList.remove('hide');const v=view();let h;
+if(v.startsWith('p-'))h=fiche(v.slice(2));else if(v==='prestataires')h=providers();else if(v==='paiements')h=payments();else if(v==='taches')h=tasks();else h=home();
+app.innerHTML=h;const tab=v.startsWith('p-')?'prestataires':(['prestataires','paiements','taches'].includes(v)?v:'accueil');
+document.querySelectorAll('nav.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===tab))}
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>{t.style.opacity=0;setTimeout(()=>t.remove(),300)},2200)}
+
+/* ---------- Formulaires ---------- */
+const F=(n,l,v,t='text',x='')=>`<label class="f">${l}<input name="${n}" type="${t}" value="${esc(v??'')}" ${x}></label>`;
+function sheet(title,body,onOk,extra='',okLabel='Enregistrer'){sheetEl.innerHTML=`<div class="ov"><form class="sheet" role="dialog" aria-label="${esc(title)}"><h2>${esc(title)}<button type="button" data-close aria-label="Fermer"><i class="ti ti-x"></i></button></h2>${body}<div class="bar2" style="margin-top:6px"><button class="btn" style="flex:1">${okLabel}</button>${extra}</div></form></div>`;
+const f=sheetEl.querySelector('form');
+f.onsubmit=e=>{e.preventDefault();const r=onOk(Object.fromEntries(new FormData(f)),f);if(r!==false)close()};
+sheetEl.querySelector('.ov').onclick=e=>{if(e.target.classList.contains('ov')||e.target.closest('[data-close]'))close()}}
+function close(){sheetEl.innerHTML=''}
+function confirmSheet(msg,ok){sheetEl.innerHTML=`<div class="ov"><div class="sheet"><h2>${esc(msg)}</h2><div class="bar2"><button class="btn" id="cy" style="flex:1;background:var(--bad)">Supprimer</button><button class="btn ghost" id="cn" style="flex:1">Annuler</button></div></div></div>`;
+document.getElementById('cy').onclick=()=>{close();ok()};document.getElementById('cn').onclick=close}
+const delBtn='<button type="button" class="btn danger" id="delx" aria-label="Supprimer"><i class="ti ti-trash"></i></button>';
+
+function provForm(pid){const p=pid?prov(pid):{cat:'Autre',status:'reserve'};const id=pid||uid();
+sheet(pid?'Modifier la fiche':'Nouveau prestataire',`<label class="f">Catégorie<select name="cat">${Object.keys(CATS).map(c=>`<option ${c===p.cat?'selected':''}>${esc(c)}</option>`).join('')}</select></label>
+${F('name','Nom du prestataire',p.name,'text','placeholder="Domaine des Vignes"')}
+<label class="f">Statut<select name="status"><option value="reserve" ${p.status!=='trouver'?'selected':''}>Réservé</option><option value="trouver" ${p.status==='trouver'?'selected':''}>À trouver</option></select></label>
+${F('total','Prix total (€)',p.total||'','number','step="0.01" min="0" inputmode="decimal"')}
+${F('contact','Nom du contact',p.contact,'text','placeholder="Mme Martin"')}
+<div class="f2">${F('phone','Téléphone',p.phone,'tel')}${F('email','E-mail',p.email,'email')}</div>
+${F('address','Adresse',p.address,'text','placeholder="12 rue des Vignes, 51150 Tours-sur-Marne"')}
+${F('site','Site web',p.site,'text','placeholder="www.exemple.fr"')}
+<label class="f">Notes<textarea name="notes" rows="4">${esc(p.notes||'')}</textarea></label>`,d=>{
+const st=(d.status==='trouver'&&p.status==='trouver'&&(+d.total>0||(p.payments||[]).length))?'reserve':d.status;
+const v={cat:d.cat,name:d.name.trim(),status:st,total:+d.total||0,contact:d.contact.trim(),phone:d.phone.trim(),email:d.email.trim(),address:d.address.trim(),site:d.site.trim(),notes:d.notes};
+commit(s=>{let o=s.providers.find(q=>q.id===id);if(!o){o={id,payments:[],rdv:[]};s.providers.push(o)}Object.assign(o,v)});
+if(!pid)location.hash='p-'+id})}
+
+function payForm(pid,xid){const x=xid?prov(pid).payments.find(y=>y.id===xid):{};const id=xid||uid();
+sheet(xid?'Modifier le paiement':'Nouveau paiement',`${F('label','Libellé',x.label,'text','placeholder="Acompte 30 %"')}<div class="f2">${F('amount','Montant (€)',x.amount||'','number','step="0.01" min="0" inputmode="decimal" required')}${F('due','Échéance',x.due,'date')}</div><label class="cb"><input type="checkbox" name="paid" ${x.paid?'checked':''}> Déjà payé</label>`,d=>{
+const v={label:d.label.trim(),amount:+d.amount||0,due:d.due,paid:!!d.paid};
+commit(s=>{const p=s.providers.find(q=>q.id===pid);if(!p)return;let o=p.payments.find(y=>y.id===id);if(!o){o={id};p.payments.push(o)}Object.assign(o,v)})},xid?delBtn:'');
+const dx=document.getElementById('delx');if(dx)dx.onclick=()=>{close();commit(s=>{const p=s.providers.find(q=>q.id===pid);if(p)p.payments=p.payments.filter(y=>y.id!==xid)})}}
+
+function rdvForm(pid,rid){const r=rid?(prov(pid).rdv||[]).find(y=>y.id===rid):{};const id=rid||uid();
+sheet(rid?'Modifier le rendez-vous':'Nouveau rendez-vous',`${F('label','Objet',r.label,'text','placeholder="Dégustation du menu"')}<div class="f2">${F('date','Date',r.date,'date','required')}${F('time','Heure',r.time,'time')}</div>`,d=>{
+const v={label:d.label.trim(),date:d.date,time:d.time};
+commit(s=>{const p=s.providers.find(q=>q.id===pid);if(!p)return;p.rdv=p.rdv||[];let o=p.rdv.find(y=>y.id===id);if(!o){o={id};p.rdv.push(o)}Object.assign(o,v)})},rid?delBtn:'');
+const dx=document.getElementById('delx');if(dx)dx.onclick=()=>{close();commit(s=>{const p=s.providers.find(q=>q.id===pid);if(p)p.rdv=(p.rdv||[]).filter(y=>y.id!==rid)})}}
+
+function settings(){sheet('Réglages',`${F('date','Date du mariage',S.date,'date','required')}${F('budget','Budget total prévu (€)',S.budget||'','number','step="1" min="0" inputmode="decimal"')}
+${DEMO?'':`<h3 style="font-size:20px;margin:18px 0 8px">Partager</h3><p class="note" style="padding:0 0 8px">Donne accès au fichier de données à ta femme (adresse Gmail / Google).</p><div class="bar2" style="margin-bottom:14px"><input id="shareMail" type="email" placeholder="prenom@gmail.com" aria-label="E-mail" style="flex:1;font-size:16px;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);min-height:46px"><button type="button" class="btn ghost" id="shareBtn">Partager</button></div>
+<p class="note" style="padding:0 0 14px">Connecté : ${esc(me||'?')} · fichier « ${FILE_NAME} » dans Google Drive.</p>
+<div class="bar2" style="margin-bottom:14px"><button type="button" class="btn ghost" id="chFile" style="flex:1">Changer de fichier</button><button type="button" class="btn danger" id="logout">Se déconnecter</button></div>`}`,d=>{const v={date:d.date,budget:+d.budget||0};commit(s=>{s.date=v.date;s.budget=v.budget})});
+const sb=document.getElementById('shareBtn');if(sb)sb.onclick=async()=>{const m=document.getElementById('shareMail').value.trim();if(!/^\S+@\S+\.\S+$/.test(m)){toast('Entre une adresse e-mail valide');return}sb.textContent='…';try{await shareWith(m);toast('Partagé avec '+m+'. Elle va recevoir un e-mail.');document.getElementById('shareMail').value=''}catch(e){toast(e instanceof NeedAuth?'Reconnecte-toi puis réessaie':'Partage impossible : '+e.message)}sb.textContent='Partager'};
+const cf=document.getElementById('chFile');if(cf)cf.onclick=()=>{close();LS.del('fileId');fileId=null;S=null;start()};
+const lo=document.getElementById('logout');if(lo)lo.onclick=()=>{if(token&&window.google)google.accounts.oauth2.revoke(token.v,()=>{});['token','fileId','ver','cache','me','dirty'].forEach(LS.del);location.reload()}}
+
+app.addEventListener('click',async e=>{
+const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;scrollTo(0,0);return}
+const gate=e.target.closest('[data-gate]');if(gate){gateAction(gate.dataset.gate);return}
+const v=view(),pid=v.startsWith('p-')?v.slice(2):null;
+const a=e.target.closest('[data-act]');if(a){e.preventDefault();const k=a.dataset.act;
+if(k==='settings')settings();else if(k==='newprov')provForm();else if(k==='editprov'&&pid)provForm(pid);else if(k==='newpay'&&pid)payForm(pid);else if(k==='newrdv'&&pid)rdvForm(pid);
+else if(k==='delprov'&&pid)confirmSheet('Supprimer '+pname(prov(pid))+' ?',()=>{location.hash='prestataires';commit(s=>{s.providers=s.providers.filter(q=>q.id!==pid)})});return}
+const t=e.target.closest('[data-task]');if(t){const id=t.dataset.task,o=S.tasks.find(x=>x.id===id);if(o){const val=!o.done;commit(s=>{const q=s.tasks.find(x=>x.id===id);if(q)q.done=val})}return}
+const dt=e.target.closest('[data-deltask]');if(dt){const id=dt.dataset.deltask;commit(s=>{s.tasks=s.tasks.filter(x=>x.id!==id)});return}
+const py=e.target.closest('[data-pay]');if(py&&pid){const id=py.dataset.pay,x=prov(pid).payments.find(y=>y.id===id);if(x){const val=!x.paid;commit(s=>{const p=s.providers.find(q=>q.id===pid);const q=p&&p.payments.find(y=>y.id===id);if(q)q.paid=val})}return}
+const ep=e.target.closest('[data-editpay]');if(ep&&pid){payForm(pid,ep.dataset.editpay);return}
+const er=e.target.closest('[data-editrdv]');if(er&&pid){rdvForm(pid,er.dataset.editrdv);return}
+});
+app.addEventListener('submit',e=>{if(e.target.id!=='addtask')return;e.preventDefault();const d=Object.fromEntries(new FormData(e.target));const label=d.label.trim();if(!label)return;const id=uid();commit(s=>{if(!s.tasks.some(x=>x.id===id))s.tasks.push({id,label,due:d.due,done:false})});const i=app.querySelector('#addtask input');if(i)i.focus()});
+addEventListener('hashchange',render);
+
+/* ---------- Démarrage ---------- */
+function gateView(title,text,buttons){tabs.classList.add('hide');app.innerHTML=`<section class="gate"><h1>${title}</h1><p>${text}</p>${buttons}</section>`}
+async function gateAction(k){try{
+if(k==='login'){await getToken('consent');await whoami();return start()}
+if(k==='create'){const r=await createFile(SEED());fileId=r.id;ver=r.version;LS.set('fileId',fileId);LS.set('ver',ver);S=SEED();LS.set('cache',S);toast('Fichier créé dans ton Google Drive');return render()}
+if(k==='pick'){if(!CONFIG.API_KEY||!CONFIG.APP_ID){toast('API_KEY et APP_ID manquent dans la configuration');return}fileId=await pickFile();LS.set('fileId',fileId);return start()}
+}catch(e){if(e&&e.message==='cancel')return;if(e instanceof NeedAuth)return start();toast('Erreur : '+(e.message||e.type||e.error||e))}}
+async function start(){
+if(DEMO){S=LS.get('cache')||SEED();render();return}
+if(!hasToken()){
+ const cache=LS.get('cache');
+ if(cache&&fileId){S=cache;render();setSync('<button class="btn ghost" style="min-height:32px;padding:4px 10px" id="reauth">Se reconnecter</button>',1);authWait=true;return}
+ return gateView('Notre mariage','Connecte-toi avec ton compte Google pour retrouver vos prestataires, paiements et rendez-vous.','<button class="btn" data-gate="login"><i class="ti ti-brand-google"></i> Se connecter avec Google</button>')}
+if(!fileId){gateView('Presque prêt','Recherche de vos données…','');
+ try{const fs=await findFile();if(fs.length){fileId=fs[0].id;LS.set('fileId',fileId)}}catch(e){if(e instanceof NeedAuth)return start()}
+ if(!fileId)return gateView('Vos données',`Aucun fichier « ${FILE_NAME} » trouvé pour ce compte.`,`<button class="btn" data-gate="create"><i class="ti ti-file-plus"></i> Créer nos données</button><button class="btn ghost" data-gate="pick"><i class="ti ti-share"></i> Ouvrir le fichier partagé avec moi</button><p style="font-size:14px">Le premier qui se connecte crée le fichier puis le partage depuis les réglages. L'autre choisit « Ouvrir le fichier partagé ».</p>`)}
+const cache=LS.get('cache');if(cache){S=cache;render()}
+try{const m=await meta();if(LS.get('dirty')&&cache&&m.version===ver){queue.push(()=>{});run()}else if(m.version!==ver||!cache){if(LS.get('dirty'))toast('Des modifications faites hors ligne n\'ont pas pu être gardées');LS.set('dirty',false);S=await download();ver=m.version;LS.set('ver',ver);LS.set('cache',S)}render()}
+catch(e){if(e instanceof NeedAuth){token=null;return start()}
+ if(String(e.message).includes('404')){LS.del('fileId');fileId=null;toast('Fichier introuvable, choisis-le à nouveau');return start()}
+ if(S){setSync('<i class="ti ti-cloud-off"></i> Hors ligne',1)}else gateView('Connexion impossible','Vérifie ta connexion internet puis recharge la page.','')}}
+start();
+}
+</script>
+</body>
+</html>
