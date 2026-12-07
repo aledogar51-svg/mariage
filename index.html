@@ -346,29 +346,39 @@ addEventListener('hashchange',render);
 /* ---------- Invités ---------- */
 const MOMENTS=[['vh',"Vin d'honneur",'VH'],['repas','Repas du soir','Repas'],['lendemain','Lendemain','J+1']];
 const GROUPS=['Famille du marié','Famille de la mariée','Amis','Collègues','Autre'];
-const DRINKS=['Champagne','Vin rouge','Vin blanc','Bière','Softs et jus','Eau','Autre'];
+const DRINKS=['Champagne','Punch','Vin rouge','Vin blanc','Bière pression','Bière','Rhum','Whisky','Softs et jus','Eau plate','Eau gazeuse','Autre'];
+const NEW_DRINKS=[
+{id:'d13',m:'vh',drink:'Punch',note:'préparé',unit:'L',q:1,n:6,who:'adultes',pack:1,pk:'carton'},
+{id:'d14',m:'vh',drink:'Rhum',note:'pour le punch',unit:'bt 70 cl',q:1,n:20,who:'adultes',pack:6,pk:'carton'},
+{id:'d15',m:'repas',drink:'Bière pression',note:'tireuse',unit:'L',q:0.5,n:1,who:'adultes',pack:20,pk:'fût'},
+{id:'d16',m:'repas',drink:'Rhum',note:'bar à rhum arrangé',unit:'bt 70 cl',q:1,n:10,who:'adultes',pack:6,pk:'carton'},
+{id:'d17',m:'repas',drink:'Whisky',unit:'bt 70 cl',q:1,n:15,who:'adultes',pack:6,pk:'carton'},
+{id:'d18',m:'lendemain',drink:'Bière pression',note:'tireuse',unit:'L',q:0.75,n:1,who:'adultes',pack:20,pk:'fût'},
+{id:'d19',m:'vh',drink:'Eau plate',unit:'bt 1,5 L',q:1,n:8,who:'tous',pack:6,pk:'pack'},
+{id:'d20',m:'vh',drink:'Eau gazeuse',unit:'bt 1,5 L',q:1,n:16,who:'tous',pack:6,pk:'pack'},
+{id:'d21',m:'repas',drink:'Eau plate',unit:'bt 1,5 L',q:1,n:3,who:'tous',pack:6,pk:'pack'},
+{id:'d22',m:'repas',drink:'Eau gazeuse',unit:'bt 1,5 L',q:1,n:6,who:'tous',pack:6,pk:'pack'},
+{id:'d23',m:'lendemain',drink:'Eau plate',unit:'bt 1,5 L',q:1,n:4,who:'tous',pack:6,pk:'pack'},
+{id:'d24',m:'lendemain',drink:'Eau gazeuse',unit:'bt 1,5 L',q:1,n:8,who:'tous',pack:6,pk:'pack'}];
 const WHO={adultes:'adultes',enfants:'enfants',tous:'personnes'};
 const DRINK_DEFAULT=()=>[
 {id:'d1',m:'vh',drink:'Champagne',unit:'bt 75 cl',q:1,n:3,who:'adultes',pack:6},
 {id:'d2',m:'vh',drink:'Softs et jus',unit:'bt 1,5 L',q:1,n:5,who:'tous',pack:6},
-{id:'d3',m:'vh',drink:'Eau',unit:'bt 1,5 L',q:1,n:6,who:'tous',pack:6},
 {id:'d4',m:'repas',drink:'Vin rouge',unit:'bt 75 cl',q:1,n:4,who:'adultes',pack:6},
 {id:'d5',m:'repas',drink:'Vin blanc',unit:'bt 75 cl',q:1,n:6,who:'adultes',pack:6},
 {id:'d6',m:'repas',drink:'Champagne',unit:'bt 75 cl',q:1,n:6,who:'adultes',pack:6},
-{id:'d7',m:'repas',drink:'Eau',unit:'bt 1,5 L',q:1,n:2,who:'tous',pack:6},
 {id:'d8',m:'repas',drink:'Softs et jus',unit:'bt 1,5 L',q:1,n:4,who:'enfants',pack:6},
-{id:'d9',m:'lendemain',drink:'Bière',unit:'33 cl',q:3,n:1,who:'adultes',pack:24},
 {id:'d10',m:'lendemain',drink:'Vin rouge',unit:'bt 75 cl',q:1,n:5,who:'adultes',pack:6},
 {id:'d11',m:'lendemain',drink:'Softs et jus',unit:'bt 1,5 L',q:1,n:4,who:'tous',pack:6},
-{id:'d12',m:'lendemain',drink:'Eau',unit:'bt 1,5 L',q:1,n:3,who:'tous',pack:6}];
+...NEW_DRINKS.map(x=>({...x}))];
 const appl=(g,m)=>m==='vh'||g.inv!=='vh';
 const pendingG=g=>MOMENTS.some(([m])=>appl(g,m)&&!(g.rsvp||{})[m]);
-function norm(s){if(!s)return s;s.guests=s.guests||[];s.tables=s.tables||[];if(!s.drinks)s.drinks=DRINK_DEFAULT();if(s.marge==null)s.marge=10;return s}
+function norm(s){if(!s)return s;s.guests=s.guests||[];s.tables=s.tables||[];if(!s.drinks){s.drinks=DRINK_DEFAULT();s.drinksVer=3}if(s.drinksVer!==3){s.drinks=s.drinks.filter(r=>!(r.drink==='Bière'&&r.unit==='33 cl')&&r.drink!=='Eau');NEW_DRINKS.forEach(x=>{if(!s.drinks.some(r=>r.id===x.id))s.drinks.push({...x})});s.drinksVer=3}if(s.marge==null)s.marge=10;return s}
 const fr=n=>String(Math.round(n*100)/100).replace('.',',');
 function counts(m){let a=0,k=0,pend=0,no=0;S.guests.forEach(g=>{if(!appl(g,m))return;const st=(g.rsvp||{})[m]||'';g.people.forEach(p=>{if(st==='oui'){p.kid?k++:a++}else if(st==='non')no++;else pend++})});return{a,k,t:a+k,pend,no}}
 function drinkCalc(){const C={};MOMENTS.forEach(([m])=>C[m]=counts(m));const mg=1+(+S.marge||0)/100;
 const rows=S.drinks.map(r=>{const c=C[r.m]||{a:0,k:0,t:0};const ppl=r.who==='adultes'?c.a:r.who==='enfants'?c.k:c.t;return{...r,ppl,u:ppl?Math.ceil(ppl*(+r.q||0)/(+r.n||1)*mg):0}});
-const tot={};rows.forEach(r=>{const key=r.drink+'|'+r.unit;tot[key]=tot[key]||{drink:r.drink,unit:r.unit,pack:+r.pack||0,u:0};tot[key].u+=r.u});
+const tot={};rows.forEach(r=>{const key=r.drink+'|'+r.unit;tot[key]=tot[key]||{drink:r.drink,unit:r.unit,pack:+r.pack||0,pk:r.pk||(+r.pack===24?'pack':'carton'),u:0};tot[key].u+=r.u});
 return{C,rows,tot:Object.values(tot).filter(t=>t.u>0).sort((a,b)=>DRINKS.indexOf(a.drink)-DRINKS.indexOf(b.drink))}}
 const allPeople=()=>S.guests.flatMap(g=>g.people.map(p=>({g,p})));
 const seated=tid=>allPeople().filter(o=>o.p.table===tid);
@@ -404,9 +414,9 @@ ${S.tables.map(t=>{const n=seated(t.id).length,s=+t.seats||0,sz=tableSize(t);ret
 ${S.tables.length?`<div class="sec"><h2>Tables</h2><div class="list">${S.tables.map(t=>{const L=seated(t.id);return `<button class="row" data-tedit="${esc(t.id)}" data-tlist><span class="tx"><div>${esc(t.name)} · ${L.length}/${+t.seats||0}</div><div class="sub">${L.length?L.map(o=>esc(o.p.first)).join(', '):'Personne pour l\'instant'}</div></span></button>`}).join('')}</div></div>`:''}`}
 
 function guestDrinks(){const{C,rows,tot}=drinkCalc();
-return gTabs('invites-boissons')+`<div class="sec"><div class="list" style="padding:14px;background:var(--blush);border:0">${tot.length?`<b style="display:block;margin-bottom:6px">Total à commander</b>${tot.map(t=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0"><span>${esc(t.drink)} <span class="sub" style="color:var(--mute)">${esc(t.unit)}</span></span><b style="white-space:nowrap">${t.u}${t.pack>1?` <span class="sub" style="color:var(--mute);font-weight:400">· ${Math.ceil(t.u/t.pack)} ${t.pack===24?'pack':'carton'}${Math.ceil(t.u/t.pack)>1?'s':''} de ${t.pack}</span>`:''}</b></div>`).join('')}`:'<b>Rien à calculer pour l\'instant</b><div class="sub" style="color:var(--mute)">Les quantités se calculent à partir des invités confirmés.</div>'}</div>
+return gTabs('invites-boissons')+`<div class="sec"><div class="list" style="padding:14px;background:var(--blush);border:0">${tot.length?`<b style="display:block;margin-bottom:6px">Total à commander</b>${tot.map(t=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:3px 0"><span>${esc(t.drink)} <span class="sub" style="color:var(--mute)">${t.unit==='L'?'':esc(t.unit)}</span></span><b style="white-space:nowrap">${t.u}${t.unit==='L'?' L':''}${t.pack>1?` <span class="sub" style="color:var(--mute);font-weight:400">· ${Math.ceil(t.u/t.pack)} ${esc(t.pk)}${Math.ceil(t.u/t.pack)>1?'s':''} de ${t.pack}${t.unit==='L'?' L':''}</span>`:''}</b></div>`).join('')}`:'<b>Rien à calculer pour l\'instant</b><div class="sub" style="color:var(--mute)">Les quantités se calculent à partir des invités confirmés.</div>'}</div>
 <p class="note" style="padding:8px 0 0">Marge de sécurité : ${fr(+S.marge||0)} % · <a href="#" data-marge style="color:var(--rose)">modifier</a>. Ce sont des repères courants, à ajuster avec votre traiteur ou caviste.</p></div>
-${MOMENTS.map(([m,l])=>{const c=C[m];return `<div class="sec"><h2>${l} <span style="font:400 14px Inter,sans-serif;color:var(--mute)">${c.a} ad. · ${c.k} enf.</span></h2><div class="list">${rows.filter(r=>r.m===m).map(r=>`<button class="row" data-dedit="${esc(r.id)}"><span class="tx"><div>${esc(r.drink)} <span class="sub">${esc(r.unit)}</span></div><div class="sub">${fr(+r.q||0)} pour ${fr(+r.n||1)} ${((+r.n||1)>1?(WHO[r.who]||'personnes'):(WHO[r.who]||'personnes').replace(/s$/,''))}</div></span><span class="amt">${r.u}</span></button>`).join('')||'<div class="empty">Aucune boisson prévue.</div>'}</div></div>`}).join('')}
+${MOMENTS.map(([m,l])=>{const c=C[m];return `<div class="sec"><h2>${l} <span style="font:400 14px Inter,sans-serif;color:var(--mute)">${c.a} ad. · ${c.k} enf.</span></h2><div class="list">${rows.filter(r=>r.m===m).map(r=>`<button class="row" data-dedit="${esc(r.id)}"><span class="tx"><div>${esc(r.drink)} <span class="sub">${r.note?esc(r.note)+' · ':''}${esc(r.unit)}</span></div><div class="sub">${fr(+r.q||0)}${r.unit==='L'?' L':''} pour ${fr(+r.n||1)} ${((+r.n||1)>1?(WHO[r.who]||'personnes'):(WHO[r.who]||'personnes').replace(/s$/,''))}</div></span><span class="amt">${r.u}${r.unit==='L'?' L':''}</span></button>`).join('')||'<div class="empty">Aucune boisson prévue.</div>'}</div></div>`}).join('')}
 <div class="sec bar2"><button class="btn ghost" data-dnew style="flex:1"><i class="ti ti-plus"></i> Ajouter une boisson</button><button class="btn danger" data-dreset>Règles par défaut</button></div>`}
 
 function guestView(v){norm(S);return v==='invites-recap'?guestRecap():v==='invites-plan'?guestPlan():v==='invites-boissons'?guestDrinks():guestsList()}
@@ -444,12 +454,13 @@ commit(s=>{norm(s);let o=s.tables.find(x=>x.id===id);if(!o){o={id,x:16+(n%3)*34,
 s.guests.forEach(g=>g.people.forEach(p=>{const k=g.id+'|'+p.id;if(!all.includes(k))return;if(on.has(k))p.table=id;else if(p.table===id)delete p.table}))})},tid?delBtn:'');
 const dx=document.getElementById('delx');if(dx)dx.onclick=()=>{close();confirmSheet('Supprimer la table '+t.name+' ?',()=>commit(s=>{norm(s);s.tables=s.tables.filter(x=>x.id!==tid);s.guests.forEach(g=>g.people.forEach(p=>{if(p.table===tid)delete p.table}))}))}}
 
-function drinkForm(did){const r=did?S.drinks.find(x=>x.id===did):{m:'vh',drink:'Champagne',unit:'bt 75 cl',q:1,n:3,who:'adultes',pack:6};if(!r)return;const id=did||uid();
+function drinkForm(did){const r=did?S.drinks.find(x=>x.id===did):{m:'vh',drink:'Champagne',unit:'bt 75 cl',q:1,n:3,who:'adultes',pack:6,pk:'carton'};if(!r)return;const id=did||uid();
 sheet(did?'Modifier la règle':'Nouvelle boisson',`<div class="f2"><label class="f">Moment<select name="m">${MOMENTS.map(([m,l])=>`<option value="${m}" ${r.m===m?'selected':''}>${l}</option>`).join('')}</select></label><label class="f">Boisson<select name="drink">${DRINKS.map(x=>`<option ${x===r.drink?'selected':''}>${x}</option>`).join('')}</select></label></div>
-<div class="f2">${F('unit','Contenant',r.unit,'text','placeholder="bt 75 cl"')}${F('pack','Par carton',r.pack,'number','min="1" step="1" inputmode="numeric"')}</div>
-<div class="f3">${F('q','Quantité',r.q,'number','min="0" step="0.5" inputmode="decimal" required')}${F('n','pour… pers.',r.n,'number','min="0.5" step="0.5" inputmode="decimal" required')}<label class="f">Qui<select name="who">${Object.entries(WHO).map(([k,l])=>`<option value="${k}" ${r.who===k?'selected':''}>${l==='personnes'?'tous':l}</option>`).join('')}</select></label></div>
-<p class="sub" style="color:var(--mute);margin:0 0 12px">Exemple : 1 bouteille pour 3 adultes, ou 3 bières pour 1 adulte.</p>`,d=>{
-const v={m:d.m,drink:d.drink,unit:d.unit.trim()||'bt',pack:+d.pack||1,q:+d.q||0,n:+d.n||1,who:d.who};commit(s=>{norm(s);let o=s.drinks.find(x=>x.id===id);if(!o){o={id};s.drinks.push(o)}Object.assign(o,v)})},did?delBtn:'');
+${F('note','Précision',r.note,'text','placeholder="bar à rhum arrangé"')}
+<div class="f3">${F('unit','Unité',r.unit,'text','placeholder="bt 75 cl ou L"')}<label class="f">Lot<select name="pk">${['carton','fût','pack','caisse'].map(x=>`<option ${x===(r.pk||'carton')?'selected':''}>${x}</option>`).join('')}</select></label>${F('pack','Unités par lot',r.pack,'number','min="1" step="1" inputmode="numeric"')}</div>
+<div class="f3">${F('q','Quantité',r.q,'number','min="0" step="0.05" inputmode="decimal" required')}${F('n','pour… pers.',r.n,'number','min="0.5" step="0.5" inputmode="decimal" required')}<label class="f">Qui<select name="who">${Object.entries(WHO).map(([k,l])=>`<option value="${k}" ${r.who===k?'selected':''}>${l==='personnes'?'tous':l}</option>`).join('')}</select></label></div>
+<p class="sub" style="color:var(--mute);margin:0 0 12px">Exemples : 1 bouteille pour 3 adultes, ou 0,5 (L) pour 1 adulte. Mets « L » comme unité pour compter en litres.</p>`,d=>{
+const v={m:d.m,drink:d.drink,note:(d.note||'').trim(),pk:d.pk||'carton',unit:d.unit.trim()||'bt',pack:+d.pack||1,q:+d.q||0,n:+d.n||1,who:d.who};commit(s=>{norm(s);let o=s.drinks.find(x=>x.id===id);if(!o){o={id};s.drinks.push(o)}Object.assign(o,v)})},did?delBtn:'');
 const dx=document.getElementById('delx');if(dx)dx.onclick=()=>{close();commit(s=>{norm(s);s.drinks=s.drinks.filter(x=>x.id!==did)})}}
 
 app.addEventListener('click',e=>{
